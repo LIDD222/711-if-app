@@ -324,13 +324,13 @@ const FOODS = [
   {id:'onigiri-padkrao', name:'頌丹樂-泰式打拋豬飯糰', cat:'飯糰', kcal:202, p:7, f:6, c:30, na:450, note:'星級饗宴'},
   {id:'onigiri-satay', name:'帕泰家沙嗲烤豬肉飯糰', cat:'飯糰', kcal:293, p:9, f:10, c:38, na:500, note:'星級饗宴'},
   {id:'onigiri-beef-pepper', name:'米香-黑胡椒紅酒牛肉飯糰', cat:'飯糰', kcal:214, p:8, f:6, c:32, na:430, note:'星級饗宴'},
-  {id:'onigiri-fuhang', name:'阜杭豆漿-經典飯糰', cat:'飯糰', kcal:469, p:12, f:16, c:65, na:600, note:'熱量偏高'},
+  {id:'onigiri-fuhang', name:'阜杭豆漿-經典飯糰', cat:'飯糰', kcal:469, p:12, f:16, c:65, na:600, skip:true, note:'熱量偏高，減脂不列核心'},
   {id:'onigiri-fuhang-rice', name:'阜杭豆漿-里肌肉蛋紫米飯糰', cat:'飯糰', kcal:422, p:14, f:12, c:58, na:580, note:'紫米款'},
   {id:'onigiri-crystal', name:'晶華-爆蛋肉燥新極大飯糰', cat:'飯糰', kcal:312, p:10, f:10, c:42, na:550, note:'星級饗宴'},
-  {id:'sushi-giant-floss', name:'肉鬆海苔新極大壽司', cat:'飯糰', kcal:440, p:10, f:14, c:64, na:620, note:'官網440kcal'},
+  {id:'sushi-giant-floss', name:'肉鬆海苔新極大壽司', cat:'飯糰', kcal:440, p:10, f:14, c:64, na:620, skip:true, note:'熱量偏高'},
   {id:'grip-mentaiko-egg', name:'星宇握便當-明太子火腿厚蛋', cat:'便當', kcal:379, p:14, f:12, c:50, na:700, note:'區域販售'},
   {id:'grip-fenqihu', name:'奮起湖秘製雙拼握便當', cat:'便當', kcal:419, p:15, f:14, c:55, na:750, note:'官網419'},
-  {id:'grip-railway', name:'台鐵梅干扣肉握便當', cat:'便當', kcal:416, p:14, f:16, c:50, na:800, note:'鈉偏高'},
+  {id:'grip-railway', name:'台鐵梅干扣肉握便當', cat:'便當', kcal:416, p:14, f:16, c:50, na:800, skip:true, note:'鈉與脂肪偏高'},
   {id:'grip-pepper-chx', name:'握便當-黑胡椒烤雞', cat:'便當', kcal:334, p:16, f:8, c:46, na:650, note:'相對好選'},
   {id:'bento-21-leg', name:'21Plus 香草烤雞腿時蔬餐', cat:'便當', kcal:408, p:25.8, f:10, c:48, na:850, note:'訓練日可接受'},
   {id:'bento-lowcarb-pork', name:'松阪豬花椰菜飯減醣餐', cat:'便當', kcal:350, p:18, f:12, c:28, na:700, note:'澱粉較低'},
@@ -338,19 +338,19 @@ const FOODS = [
   {id:'bento-tofu-fish', name:'豆酥烤魚鮮蔬餐盒', cat:'便當', kcal:380, p:20, f:10, c:48, na:750, note:'魚主菜'},
   {id:'bento-nola', name:'紐奧良風味鮮蔬烤雞', cat:'便當', kcal:428, p:20.5, f:12, c:52, na:800, note:'調味較重'},
   {id:'bento-cauli-chx', name:'花椰菜飯雞肉餐盒', cat:'便當', kcal:280, p:18, f:8, c:22, na:650, note:'低碳選項'},
-  {id:'bento-green-curry', name:'帕泰家-泰式綠咖哩嫩雞飯', cat:'便當', kcal:668, p:22, f:24, c:80, na:1100, note:'熱量高，訓練日才考慮'},
-  {id:'bento-padkrao-noodle', name:'頌丹樂-遇見泰式打拋雞拌麵', cat:'便當', kcal:568, p:20, f:18, c:72, na:1000, note:'鈉高'},
-  {id:'bento-crab-tofu', name:'米香-蟹黃豆腐煲燴飯', cat:'便當', kcal:627, p:18, f:22, c:82, na:1100, note:'熱量高'},
-  {id:'bento-chili-chicken-rice', name:'富錦樹-剝皮辣椒雞燴飯', cat:'便當', kcal:605, p:22, f:18, c:78, na:1050, note:'熱量高'},
-  {id:'bento-oyako', name:'米香-催淚蛋親子丼飯', cat:'便當', kcal:636, p:24, f:20, c:80, na:1000, note:'熱量高'},
-  {id:'bento-friedchx-don', name:'韓式炸雞起司丼', cat:'便當', kcal:700, p:24, f:28, c:78, na:1200, note:'高熱量'},
-  {id:'bento-vege-redyeast', name:'塔香杏鮑菇紅麴飯（素）', cat:'便當', kcal:568, p:14, f:18, c:82, na:900, note:'素食但偏油'},
-  {id:'noodle-spicy-cold', name:'極饗經典麻辣涼麵', cat:'麵食', kcal:727, p:15, f:35, c:70, na:1100, note:'高熱量高鈉'},
-  {id:'noodle-garlic-sesame', name:'蒜辣麻醬涼麵', cat:'麵食', kcal:650, p:14.4, f:30.8, c:78.9, na:1249, note:'醬料熱量高'},
-  {id:'noodle-sesame', name:'特選麻醬涼麵', cat:'麵食', kcal:626, p:14.4, f:27.5, c:80.2, na:1097, note:'可只吃一半麵'},
-  {id:'noodle-ham-cold', name:'極饗豪華川辣火腿涼麵', cat:'麵食', kcal:618, p:14.4, f:27.5, c:61.2, na:1097, note:'鈉高'},
-  {id:'noodle-chicken-cold', name:'極饗豪華雞絲涼麵', cat:'麵食', kcal:607, p:21.5, f:29, c:62, na:1080, note:'涼麵裡蛋白較高'},
-  {id:'noodle-yakiniku', name:'御選乾杯炭烤燒肉拌麵', cat:'麵食', kcal:570, p:16.8, f:18.2, c:49.5, na:670, note:'相對涼麵鈉低一些'},
+  {id:'bento-green-curry', name:'帕泰家-泰式綠咖哩嫩雞飯', cat:'便當', kcal:668, p:22, f:24, c:80, na:1100, skip:true, note:'熱量過高'},
+  {id:'bento-padkrao-noodle', name:'頌丹樂-遇見泰式打拋雞拌麵', cat:'便當', kcal:568, p:20, f:18, c:72, na:1000, skip:true, note:'熱量過高'},
+  {id:'bento-crab-tofu', name:'米香-蟹黃豆腐煲燴飯', cat:'便當', kcal:627, p:18, f:22, c:82, na:1100, skip:true, note:'熱量過高'},
+  {id:'bento-chili-chicken-rice', name:'富錦樹-剝皮辣椒雞燴飯', cat:'便當', kcal:605, p:22, f:18, c:78, na:1050, skip:true, note:'熱量過高'},
+  {id:'bento-oyako', name:'米香-催淚蛋親子丼飯', cat:'便當', kcal:636, p:24, f:20, c:80, na:1000, skip:true, note:'熱量過高'},
+  {id:'bento-friedchx-don', name:'韓式炸雞起司丼', cat:'便當', kcal:700, p:24, f:28, c:78, na:1200, skip:true, note:'炸物丼不列入減脂庫'},
+  {id:'bento-vege-redyeast', name:'塔香杏鮑菇紅麴飯（素）', cat:'便當', kcal:568, p:14, f:18, c:82, na:900, skip:true, note:'偏油'},
+  {id:'noodle-spicy-cold', name:'極饗經典麻辣涼麵', cat:'麵食', kcal:727, p:15, f:35, c:70, na:1100, skip:true, note:'涼麵醬料熱量過高'},
+  {id:'noodle-garlic-sesame', name:'蒜辣麻醬涼麵', cat:'麵食', kcal:650, p:14.4, f:30.8, c:78.9, na:1249, skip:true, note:'不列入減脂庫'},
+  {id:'noodle-sesame', name:'特選麻醬涼麵', cat:'麵食', kcal:626, p:14.4, f:27.5, c:80.2, na:1097, skip:true, note:'不列入減脂庫'},
+  {id:'noodle-ham-cold', name:'極饗豪華川辣火腿涼麵', cat:'麵食', kcal:618, p:14.4, f:27.5, c:61.2, na:1097, skip:true, note:'不列入減脂庫'},
+  {id:'noodle-chicken-cold', name:'極饗豪華雞絲涼麵', cat:'麵食', kcal:607, p:21.5, f:29, c:62, na:1080, skip:true, note:'熱量過高'},
+  {id:'noodle-yakiniku', name:'御選乾杯炭烤燒肉拌麵', cat:'麵食', kcal:570, p:16.8, f:18.2, c:49.5, na:670, skip:true, note:'熱量過高'},
   {id:'oden-egg', name:'關東煮 黃金玉子揚（瀝乾）', cat:'關東煮', kcal:107, p:6, f:7, c:6, na:250, note:'官網107kcal，不喝湯'},
   {id:'oden-babyveg', name:'關東煮 翠玉娃娃菜（瀝乾）', cat:'關東煮', kcal:6, p:0.6, f:0, c:1, na:80, note:'超低卡蔬菜'},
   {id:'oden-roe-bag', name:'關東煮 魚卵福袋（瀝乾）', cat:'關東煮', kcal:51, p:3, f:2.5, c:4, na:280, note:'不喝湯'},
@@ -362,7 +362,7 @@ const FOODS = [
   {id:'oden-roe-roll', name:'關東煮 飛魚卵海鮮卷（瀝乾）', cat:'關東煮', kcal:46, p:3, f:1.5, c:5, na:338, note:'鈉偏高'},
   {id:'oden-blood', name:'關東煮 米血糕（瀝乾）', cat:'關東煮', kcal:129, p:4, f:2, c:24, na:189, note:'澱粉較高'},
   {id:'oden-harusame', name:'關東煮 春雨（瀝乾）', cat:'關東煮', kcal:108, p:1, f:0.5, c:24, na:280, note:'粉類主食'},
-  {id:'oden-noodle', name:'關東煮 科學麵（瀝乾）', cat:'關東煮', kcal:188, p:3, f:8, c:26, na:350, note:'熱量偏高'},
+  {id:'oden-noodle', name:'關東煮 科學麵（瀝乾）', cat:'關東煮', kcal:188, p:3, f:8, c:26, na:350, skip:true, note:'澱粉油炸，減脂不優先'},
   {id:'oden-cabbage-roll', name:'關東煮 高麗菜捲（瀝乾）', cat:'關東煮', kcal:45, p:2, f:1.5, c:5, na:200, note:'蔬菜捲'},
   {id:'oden-bitter', name:'關東煮 手工苦瓜封（瀝乾）', cat:'關東煮', kcal:69, p:3, f:3, c:6, na:220, note:'不喝湯'},
   {id:'oden-bamboo', name:'關東煮 綠竹筍（瀝乾）', cat:'關東煮', kcal:12, p:1, f:0, c:2, na:80, note:'低卡蔬菜'},
@@ -379,7 +379,31 @@ const FOODS = [
   {id:'fruit-cut', name:'綜合切盒水果', cat:'蔬果', kcal:80, p:1, f:0.2, c:20, na:5, note:'視盒裝份量'},
   {id:'corn', name:'蒸玉米', cat:'蔬果', kcal:180, p:6, f:2.5, c:36, na:20, note:'原型食物'},
   {id:'potato-s', name:'夯番薯 小型約100g', cat:'碳水', kcal:120, p:1.3, f:0.2, c:28, na:35, note:'較小條約'},
-  {id:'protein-bar-ng', name:'雞肉蛋白棒（不推薦）', cat:'點心', kcal:195, p:10.3, f:14.4, c:6.1, na:572, note:'脂肪常高於蛋白，慎選'}
+  {id:'protein-bar-ng', name:'高脂雞肉蛋白棒', cat:'點心', kcal:195, p:10.3, f:14.4, c:6.1, na:572, skip:true, note:'脂肪高於蛋白，不列入'},
+  {id:'sf-cod-bar', name:'Simple Fit 起司鱈魚蛋白棒', cat:'蛋白', kcal:108, p:7.9, f:4.8, c:8.4, na:572, note:'低卡變化，鈉偏高'},
+  {id:'sf-tofu-bar', name:'Simple Fit 雙蔬豆腐蛋白棒', cat:'蛋白', kcal:163, p:10.8, f:8, c:12, na:480, note:'植物蛋白點心'},
+  {id:'bar-pepper-chx', name:'御料小館 黑胡椒雞肉蛋白棒', cat:'蛋白', kcal:163, p:11.7, f:9, c:8, na:500, note:'蛋白略高於脂肪才吃'},
+  {id:'bar-italian-chx', name:'聖德科斯 義式雞肉蛋白棒', cat:'蛋白', kcal:165, p:12.4, f:9, c:8, na:500, note:'訓練日點心'},
+  {id:'koji-chx', name:'鹽麴土雞胸', cat:'蛋白', kcal:125, p:26.4, f:1.5, c:2, na:380, note:'蛋白密度高'},
+  {id:'rosemary-chx', name:'迷迭香雞胸肉', cat:'蛋白', kcal:125, p:24.1, f:1.8, c:2, na:400, note:'常見吊掛款'},
+  {id:'bento-italian-cauli', name:'義式嫩雞花椰菜飯', cat:'便當', kcal:258, p:18.6, f:6, c:35.6, na:907, note:'減醣微波正餐'},
+  {id:'bento-nola-salad', name:'紐奧良烤雞時蔬沙拉餐', cat:'便當', kcal:282, p:16, f:8, c:28, na:700, note:'以薯玉米代精緻澱粉'},
+  {id:'salad-mochi-soup', name:'糯麥菇菇雞湯沙拉', cat:'沙拉', kcal:90, p:8, f:2, c:10, na:400, note:'低卡湯沙拉'},
+  {id:'bento-greenonion-leg', name:'蔥鹽雞腿溫時蔬', cat:'便當', kcal:148, p:11, f:6.2, c:12, na:500, note:'低卡微波配菜餐'},
+  {id:'oden-veg-tofu-bar', name:'關東煮 野菜豆腐棒（瀝乾）', cat:'關東煮', kcal:70, p:5, f:3, c:5, na:280, note:'不喝湯'},
+  {id:'wrap-caesar-chx', name:'凱薩風味嫩雞鮮蔬捲餅', cat:'三明治', kcal:280, p:16, f:8, c:30, na:550, note:'可當開窗第一餐'},
+  {id:'fruit-salad', name:'繽紛水果沙拉', cat:'蔬果', kcal:80, p:1, f:0.3, c:18, na:10, note:'纖維與甜味替代甜點'},
+  {id:'henaichuan', name:'禾乃川全豆無加糖豆乳 300ml', cat:'飲品', kcal:140, p:10, f:7, c:8, na:40, note:'全豆不濾渣'},
+  {id:'yogurt-plain', name:'原味無加糖優格', cat:'蛋白', kcal:90, p:8, f:2.5, c:8, na:50, note:'選無加糖款'},
+  {id:'natto', name:'納豆 1盒（少醬）', cat:'蛋白', kcal:90, p:8, f:5, c:6, na:150, note:'醬減半或不加'},
+  {id:'dried-tofu', name:'爆汁豆乾／滷豆干 小包', cat:'蛋白', kcal:120, p:12, f:6, c:6, na:400, note:'鈉偏高，當配菜'},
+  {id:'tea-eggwhite', name:'茶葉蛋白（蛋白滷）', cat:'蛋白', kcal:40, p:8, f:0.2, c:1, na:280, note:'低脂蛋白'},
+  {id:'milk-lowfat', name:'低脂鮮乳 400ml（進食窗）', cat:'飲品', kcal:160, p:13, f:4, c:20, na:80, note:'不算斷食飲'},
+  {id:'veg-tomato', name:'聖女番茄盒', cat:'蔬果', kcal:30, p:1.5, f:0.2, c:6, na:10, note:'低卡纖維'},
+  {id:'veg-cucumber', name:'小黃瓜／水果彩椒', cat:'蔬果', kcal:20, p:1, f:0.1, c:4, na:5, note:'開窗前耐餓'},
+  {id:'seaweed-salad', name:'四色海藻野菜沙拉（少醬）', cat:'沙拉', kcal:45, p:2, f:0.5, c:8, na:200, note:'丟掉高油醬包'},
+  {id:'corn-steam2', name:'熱食區蒸玉米', cat:'碳水', kcal:180, p:6, f:2.5, c:36, na:20, note:'原型澱粉'},
+  {id:'city-protein-hazelnut', name:'CITY 榛果摩卡高蛋白拿鐵', cat:'飲品', kcal:180, p:22, f:3, c:16, na:120, note:'訓練後可，仍有糖與熱量'}
 ];
 
 const MODULES = {
@@ -409,7 +433,7 @@ function loadCustomFoods(){
 }
 let CUSTOM_FOODS = [];
 function saveCustomFoods(){ localStorage.setItem(k('if711-custom-foods'), JSON.stringify(CUSTOM_FOODS)); }
-function allFoods(){ return FOODS.concat(CUSTOM_FOODS); }
+function allFoods(){ return FOODS.concat(CUSTOM_FOODS).filter(f => !f.skip); }
 function foodById(id){ return allFoods().find(f => f.id === id); }
 function todayKey(){
   const d = new Date();
@@ -1108,7 +1132,8 @@ function renderFoods(){
     return okCat && okQ;
   });
   document.getElementById('view-foods').innerHTML = `
-    <header class="top"><div><div class="eyebrow">台灣 7-ELEVEN</div><h1>食物庫 ${allFoods().length} 項</h1></div></header>
+    <header class="top"><div><div class="eyebrow">減脂優先清單</div><h1>食物庫 ${allFoods().length} 項</h1></div></header>
+    <div class="card"><p class="note">只列對熱量赤字有幫助的品項：高蛋白、原型澱粉、無糖飲、低卡蔬菜。甜點、含糖飲料、炸物丼、麻醬涼麵已排除。門市新品用拍照建檔最快。</p></div>
     <div class="filters" style="margin-bottom:8px">
       ${cats.map(c=>`<button class="${foodCat===c?'on':''}" onclick="foodCat='${c}';renderFoods()">${c}</button>`).join('')}
     </div>

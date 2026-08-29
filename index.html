@@ -110,9 +110,17 @@
     .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
     .filters button { flex: 0 0 auto; border: 0; background: #0b141c; color: var(--muted); border-radius: 999px; padding: 7px 10px; font-size: 12px; font-weight: 700; }
     .filters button.on { background: #1e3a2f; color: #86efac; }
+    .auth { min-height: 100dvh; padding: 28px 18px calc(40px + var(--safe)); }
+    .week { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+    .wday { border: 0; background: #0b141c; color: var(--muted); border-radius: 12px; padding: 8px 2px; font-size: 11px; }
+    .wday b { display: block; font-size: 14px; color: var(--text); margin-top: 2px; }
+    .wday.on { background: #14532d; color: #bbf7d0; }
+    .wday.done { outline: 1px solid rgba(34,197,94,.35); }
+    nav.tabbar.off { display: none; }
   </style>
 </head>
 <body>
+  <div id="view-auth" class="auth hidden"></div>
   <div class="wrap">
     <div id="view-home"></div>
     <div id="view-menu" class="hidden"></div>
@@ -140,7 +148,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const APP_VERSION = '2026.08.29-online';
+const APP_VERSION = '2026.08.29-accounts';
 const BASE = { sex:'male', age:31, height:170, eatStart:14, eatEnd:20, sodiumCap:2400 };
 const MEALS = [
   {id:'m1400', time:'14:00', label:'打破斷食'},
@@ -149,12 +157,28 @@ const MEALS = [
   {id:'extra', time:'其他', label:'額外／加菜'}
 ];
 
+let CURRENT_USER = null;
+function k(name){ return name + ':' + (CURRENT_USER && CURRENT_USER.id ? CURRENT_USER.id : 'guest'); }
+function loadAccounts(){
+  try { return JSON.parse(localStorage.getItem('if711-accounts')||'[]'); }
+  catch(e){ return []; }
+}
+function saveAccounts(list){ localStorage.setItem('if711-accounts', JSON.stringify(list)); }
+async function hashPass(p){
+  const s = (p||'') + '|711if';
+  if(crypto && crypto.subtle){
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  let h=0; for(let i=0;i<s.length;i++) h=((h<<5)-h)+s.charCodeAt(i)|0;
+  return 'x'+h;
+}
 function loadSettings(){
-  try { return Object.assign({ weight:98, activity:1.2, proteinPerKg:1.63, waterPerKg:38 }, JSON.parse(localStorage.getItem('if711-settings')||'{}')); }
+  try { return Object.assign({ weight:98, activity:1.2, proteinPerKg:1.63, waterPerKg:38 }, JSON.parse(localStorage.getItem(k('if711-settings'))||'{}')); }
   catch(e){ return { weight:98, activity:1.2, proteinPerKg:1.63, waterPerKg:38 }; }
 }
-let SETTINGS = loadSettings();
-function saveSettings(){ localStorage.setItem('if711-settings', JSON.stringify(SETTINGS)); }
+let SETTINGS = { weight:98, activity:1.2, proteinPerKg:1.63, waterPerKg:38 };
+function saveSettings(){ localStorage.setItem(k('if711-settings'), JSON.stringify(SETTINGS)); }
 
 function targets(){
   const w = SETTINGS.weight;
@@ -311,11 +335,11 @@ const MODULES = {
 };
 
 function loadCustomFoods(){
-  try { return JSON.parse(localStorage.getItem('if711-custom-foods')||'[]'); }
+  try { return JSON.parse(localStorage.getItem(k('if711-custom-foods'))||'[]'); }
   catch(e){ return []; }
 }
-let CUSTOM_FOODS = loadCustomFoods();
-function saveCustomFoods(){ localStorage.setItem('if711-custom-foods', JSON.stringify(CUSTOM_FOODS)); }
+let CUSTOM_FOODS = [];
+function saveCustomFoods(){ localStorage.setItem(k('if711-custom-foods'), JSON.stringify(CUSTOM_FOODS)); }
 function allFoods(){ return FOODS.concat(CUSTOM_FOODS); }
 function foodById(id){ return allFoods().find(f => f.id === id); }
 function todayKey(){
@@ -328,19 +352,141 @@ function itemFromFood(f, src){
 }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 
-function loadState(){
-  const raw = localStorage.getItem('if711-state-v2');
-  const base = { date: todayKey(), meals: emptyMeals(), water: 0 };
-  if(!raw) return base;
-  try {
-    const s = JSON.parse(raw);
-    if(s.date !== todayKey()) return { date: todayKey(), meals: emptyMeals(), water: 0 };
-    s.meals = Object.assign(emptyMeals(), s.meals||{});
-    return Object.assign(base, s);
-  } catch(e){ return base; }
+function loadJournal(){
+  try { return Object.assign({ days:{} }, JSON.parse(localStorage.getItem(k('if711-journal-v1'))||'{}')); }
+  catch(e){ return { days:{} }; }
 }
-function saveState(){ localStorage.setItem('if711-state-v2', JSON.stringify(STATE)); }
-let STATE = loadState();
+let JOURNAL = { days:{} };
+function snapshotDay(state){
+  if(!state || !state.date || !CURRENT_USER) return;
+  JOURNAL.days[state.date] = {
+    date: state.date,
+    meals: state.meals || emptyMeals(),
+    water: state.water || 0,
+    savedAt: new Date().toISOString()
+  };
+  const keys = Object.keys(JOURNAL.days).sort();
+  if(keys.length > 180){
+    keys.slice(0, keys.length-180).forEach(k => delete JOURNAL.days[k]);
+  }
+  localStorage.setItem(k('if711-journal-v1'), JSON.stringify(JOURNAL));
+}
+function loadState(){
+  const today = todayKey();
+  const base = { date: today, meals: emptyMeals(), water: 0 };
+  try {
+    const raw = localStorage.getItem(k('if711-state-v2'));
+    if(raw){
+      const s = JSON.parse(raw);
+      s.meals = Object.assign(emptyMeals(), s.meals||{});
+      if(s.date && s.date !== today){
+        snapshotDay(s);
+        if(JOURNAL.days[today]) return Object.assign(base, JOURNAL.days[today], { date: today });
+        return base;
+      }
+      if(s.date === today) return Object.assign(base, s);
+    }
+  } catch(e){}
+  if(JOURNAL.days[today]) return Object.assign(base, JOURNAL.days[today], { date: today });
+  return base;
+}
+function saveState(){
+  if(!CURRENT_USER) return;
+  STATE.date = todayKey();
+  localStorage.setItem(k('if711-state-v2'), JSON.stringify(STATE));
+  snapshotDay(STATE);
+}
+let STATE = { date: todayKey(), meals: emptyMeals(), water: 0 };
+let menuDate = todayKey();
+
+function migrateLegacyTo(user){
+  const flag='if711-migrated:'+user.id;
+  if(localStorage.getItem(flag)) return;
+  const pairs=[
+    ['if711-settings', k('if711-settings')],
+    ['if711-custom-foods', k('if711-custom-foods')],
+    ['if711-journal-v1', k('if711-journal-v1')],
+    ['if711-state-v2', k('if711-state-v2')]
+  ];
+  pairs.forEach(([oldK,newK])=>{
+    const v=localStorage.getItem(oldK);
+    if(v && !localStorage.getItem(newK)) localStorage.setItem(newK,v);
+  });
+  localStorage.setItem(flag,'1');
+}
+function bindUser(user){
+  CURRENT_USER = user;
+  localStorage.setItem('if711-session', user.id);
+  migrateLegacyTo(user);
+  SETTINGS = loadSettings();
+  CUSTOM_FOODS = loadCustomFoods();
+  JOURNAL = loadJournal();
+  STATE = loadState();
+  saveState();
+  menuDate = todayKey();
+}
+function clearSession(){
+  CURRENT_USER=null;
+  localStorage.removeItem('if711-session');
+}
+function restoreSession(){
+  const id=localStorage.getItem('if711-session');
+  const user=loadAccounts().find(u=>u.id===id);
+  if(user){ bindUser(user); return true; }
+  return false;
+}
+async function doRegister(){
+  const username=(document.getElementById('auth-user').value||'').trim();
+  const pass=document.getElementById('auth-pass').value||'';
+  if(username.length<2) return toast('帳號至少 2 個字');
+  if(pass.length<4) return toast('密碼至少 4 碼');
+  const list=loadAccounts();
+  if(list.some(u=>u.username.toLowerCase()===username.toLowerCase())) return toast('這個帳號已存在');
+  const user={ id:uid(), username, passHash: await hashPass(pass), createdAt:new Date().toISOString() };
+  list.push(user); saveAccounts(list);
+  bindUser(user); enterApp(); toast('已建立帳號並登入');
+}
+async function doLogin(){
+  const username=(document.getElementById('auth-user').value||'').trim();
+  const pass=document.getElementById('auth-pass').value||'';
+  const user=loadAccounts().find(u=>u.username.toLowerCase()===username.toLowerCase());
+  if(!user) return toast('找不到帳號，請先註冊');
+  if(user.passHash !== await hashPass(pass)) return toast('密碼不正確');
+  bindUser(user); enterApp(); toast('歡迎回來，'+user.username);
+}
+function doLogout(){
+  if(CURRENT_USER) saveState();
+  clearSession();
+  showAuth();
+}
+function showAuth(){
+  document.querySelector('.wrap').classList.add('hidden');
+  document.querySelector('nav.tabbar').classList.add('off');
+  const box=document.getElementById('view-auth');
+  box.classList.remove('hidden');
+  box.innerHTML = `
+    <div class="eyebrow">7-ELEVEN × 18:6</div>
+    <h1 style="margin:8px 0 6px">個人登入</h1>
+    <p class="muted">每個帳號有自己的飲食資料庫。紀錄存在這支手機，更新 App 不會刪除。</p>
+    <div class="card" style="margin-top:16px">
+      <label class="field">帳號</label>
+      <input class="field" id="auth-user" placeholder="例如 daniel" autocomplete="username" />
+      <label class="field">密碼</label>
+      <input class="field" id="auth-pass" type="password" placeholder="至少 4 碼" autocomplete="current-password" />
+      <div class="actions">
+        <button class="btn" onclick="doLogin()">登入</button>
+        <button class="btn primary" onclick="doRegister()">註冊並開始</button>
+      </div>
+    </div>
+    <p class="disclaimer">這是本機帳號，不是雲端會員中心。換手機請先到設定複製備份。</p>
+  `;
+}
+function enterApp(){
+  document.getElementById('view-auth').classList.add('hidden');
+  document.querySelector('.wrap').classList.remove('hidden');
+  document.querySelector('nav.tabbar').classList.remove('off');
+  showTab('home');
+}
 
 function allItems(){ return MEALS.flatMap(m => STATE.meals[m.id]||[]); }
 function lineMacros(it){
@@ -786,49 +932,74 @@ function renderHome(){
   `;
 }
 
+function weekDates(){
+  const now=new Date();
+  const offset=(now.getDay()+6)%7;
+  const mon=new Date(now.getFullYear(), now.getMonth(), now.getDate()-offset);
+  return [...Array(7)].map((_,i)=>{
+    const d=new Date(mon); d.setDate(mon.getDate()+i);
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    return { key, label:['一','二','三','四','五','六','日'][i], n:d.getDate() };
+  });
+}
+function recordFor(date){
+  if(date===todayKey()) return STATE;
+  return JOURNAL.days[date] || { date, meals: emptyMeals(), water:0 };
+}
 function renderMenu(){
   const T=targets();
+  const today=todayKey();
+  if(!menuDate) menuDate=today;
+  const rec=recordFor(menuDate);
+  const editable = menuDate===today;
+  const items=Object.values(rec.meals||{}).flat();
+  const tot=sumList(items);
+  const week=weekDates();
+  const wdays=['一','二','三','四','五','六','日'];
   document.getElementById('view-menu').innerHTML = `
-    <header class="top"><div><div class="eyebrow">自由配餐</div><h1>今日餐盤</h1></div></header>
+    <header class="top"><div><div class="eyebrow">${CURRENT_USER?CURRENT_USER.username+' 的紀錄':''}</div><h1>本週進度</h1></div></header>
     <div class="card">
-      <h2>一鍵套用範本（可再改）</h2>
-      <div class="seg">
-        <button onclick="applyTemplate('A')">休息日 A</button>
-        <button onclick="applyTemplate('B')">訓練日 B</button>
-        <button onclick="applyTemplate('C')">變化日 C</button>
+      <div class="week">
+        ${week.map(d=>{
+          const r=recordFor(d.key);
+          const n=Object.values(r.meals||{}).flat().length;
+          const done=n>0 || (r.water||0)>0;
+          return `<button class="wday ${menuDate===d.key?'on':''} ${done?'done':''}" onclick="menuDate='${d.key}';renderMenu()">
+            ${d.label}<b>${d.n}</b>
+          </button>`;
+        }).join('')}
       </div>
-      <p class="muted" style="margin:8px 0 0">套用後仍可刪除、改份數、換品項，或拍照新標示覆蓋計算。</p>
+      <div class="grid3" style="margin-top:12px">
+        <div class="stat"><span>熱量</span><b>${Math.round(tot.kcal)}</b></div>
+        <div class="stat"><span>蛋白</span><b>${Math.round(tot.p)}g</b></div>
+        <div class="stat"><span>喝水</span><b>${rec.water||0}</b></div>
+      </div>
+      <div class="muted" style="margin-top:8px">${menuDate}${editable?'（今天，可修改）':'（當日內容，僅查看）'} · 目標 ${T.cal} kcal / ${T.protein}g</div>
     </div>
-    ${MEALS.map(m=>{
-      const list=STATE.meals[m.id]||[];
+    ${MEALS.filter(m=>m.id!=='extra' || (rec.meals.extra||[]).length).map(m=>{
+      const list=rec.meals[m.id]||[];
       const s=sumList(list);
       return `<div class="meal">
-        <div class="row">
-          <div><b>${m.time} ${m.label}</b><div class="muted">${Math.round(s.kcal)} kcal · ${Math.round(s.p)}g P · ${list.length} 項</div></div>
-        </div>
+        <div class="row"><b>${m.time}</b><span class="muted">${list.length? Math.round(s.kcal)+' kcal · '+Math.round(s.p)+'g 蛋白':'尚未記錄'}</span></div>
         ${list.length? list.map(it=>{
           const x=lineMacros(it);
-          return `<div class="item">
-            <div style="flex:1">
-              <div>${it.name} <span class="tag ${it.src==='拍照'?'cam':it.src==='庫'?'good':''}">${it.src||'自訂'}</span></div>
-              <div class="muted">${Math.round(x.kcal)} kcal · P ${Math.round(x.p*10)/10} · F ${Math.round(x.f*10)/10} · C ${Math.round(x.c*10)/10} · 鈉 ${Math.round(x.na)}</div>
-              <div class="qty" style="margin-top:6px">
-                <button onclick="setQty('${m.id}','${it.uid}',-0.5)">−</button>
-                <b>${it.qty}</b>
-                <button onclick="setQty('${m.id}','${it.uid}',0.5)">＋</button>
-                <button class="btn sm danger" style="margin-left:auto" onclick="removeItem('${m.id}','${it.uid}')">刪除</button>
-              </div>
-            </div>
-          </div>`;
-        }).join('') : '<div class="muted" style="padding:8px 0">這一餐還是空的</div>'}
-        <div class="fabrow">
-          <button class="btn sm" onclick="openPicker('${m.id}')">從食物庫加</button>
-          <button class="btn sm" onclick="startCamera('${m.id}')">拍照標示</button>
-        </div>
-        <button class="btn sm ghost full" style="margin-top:8px" onclick="openManual('${m.id}')">手動輸入營養標示</button>
+          return `<div class="item"><div style="flex:1">
+            <div>${it.name}</div>
+            <div class="muted">${Math.round(x.kcal)} kcal · 蛋白 ${Math.round(x.p*10)/10}g${it.qty&&it.qty!==1?' · ×'+it.qty:''}</div>
+            ${editable?`<div class="qty" style="margin-top:6px">
+              <button onclick="setQty('${m.id}','${it.uid}',-0.5)">−</button>
+              <b>${it.qty||1}</b>
+              <button onclick="setQty('${m.id}','${it.uid}',0.5)">＋</button>
+              <button class="btn sm danger" style="margin-left:auto" onclick="removeItem('${m.id}','${it.uid}')">刪</button>
+            </div>`:''}
+          </div></div>`;
+        }).join('') : '<div class="muted" style="padding:8px 0">沒有食物</div>'}
+        ${editable?`<div class="fabrow">
+          <button class="btn sm" onclick="openPicker('${m.id}')">加食物</button>
+          <button class="btn sm" onclick="startCamera('${m.id}')">拍照</button>
+        </div>`:''}
       </div>`;
     }).join('')}
-    <p class="disclaimer">辨識結果請以包裝「每份」為準。關東煮不計湯汁。斷食期不記有熱量飲品。</p>
   `;
 }
 
@@ -898,7 +1069,8 @@ function renderFoods(){
 function renderLog(){
   const T=targets();
   document.getElementById('view-log').innerHTML = `
-    <header class="top"><div><div class="eyebrow">個人參數</div><h1>計畫設定</h1></div></header>
+    <header class="top"><div><div class="eyebrow">${CURRENT_USER?CURRENT_USER.username:''}</div><h1>計畫設定</h1></div>
+      <button class="btn sm ghost" onclick="doLogout()">登出</button></header>
     <div class="card">
       <h2>更新體重與活動量</h2>
       <label class="field">目前體重（kg）</label>
@@ -924,13 +1096,69 @@ function renderLog(){
       4. 整包吃完且標示含 2 份，份數填 2。</p>
     </div>
     <div class="card">
+      <h2>紀錄會去哪</h2>
+      <p class="note">每個登入帳號有獨立資料庫，存在這支 iPhone。固定用 <b>lidd222.github.io</b> 更新版本不會刪紀錄。換手機請先備份。</p>
+    </div>
+    <div class="card">
+      <h2>歷史紀錄</h2>
+      <div id="hist-list"></div>
+    </div>
+    <div class="card">
+      <h2>備份</h2>
+      <p class="note">建議每週備份一次。把文字存到備忘錄或 iCloud 檔案，換手機可貼回。</p>
+      <div class="actions">
+        <button class="btn" onclick="exportJournal()">複製全部紀錄</button>
+        <button class="btn ghost" onclick="importJournal()">貼上還原</button>
+      </div>
+    </div>
+    <div class="card">
       <h2>線上更新</h2>
-      <p class="note">目前版本 <b>${APP_VERSION}</b>。從固定網址加入主畫面後，每次打開都會抓最新頁面，不必重下載 zip。</p>
+      <p class="note">目前版本 <b>${APP_VERSION}</b>。更新只換畫面程式，不覆蓋你的飲食資料。</p>
       <button class="btn primary full" onclick="checkUpdate()">立即檢查並重新載入</button>
     </div>
-    <button class="btn ghost full" onclick="resetDay()">清空今日餐盤與飲水</button>
+    <button class="btn ghost full" onclick="resetDay()">只清空今天（歷史仍保留）</button>
     <p class="disclaimer" style="margin-top:14px">本工具僅供資訊參考，非醫療診斷。OCR 可能誤讀，請以包裝為準。</p>
   `;
+  const box=document.getElementById('hist-list');
+  const days=Object.keys(JOURNAL.days||{}).sort().reverse().slice(0,30);
+  if(!days.length){ box.innerHTML='<div class="muted">還沒有歷史。從今天開始記錄就會留下。</div>'; return; }
+  box.innerHTML = days.map(d=>{
+    const day=JOURNAL.days[d];
+    const items=Object.values(day.meals||{}).flat();
+    const s=sumList(items);
+    return `<div class="shop"><span>${d}${d===todayKey()?'（今天）':''}<br><span class="muted">${Math.round(s.kcal)} kcal · 蛋白 ${Math.round(s.p)}g · 水 ${day.water||0}ml · ${items.length} 項</span></span></div>`;
+  }).join('');
+}
+function exportJournal(){
+  saveState();
+  const pack={
+    version: APP_VERSION,
+    exportedAt: new Date().toISOString(),
+    settings: SETTINGS,
+    customFoods: CUSTOM_FOODS,
+    journal: JOURNAL,
+    today: STATE
+  };
+  const text=JSON.stringify(pack);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>toast('已複製，請貼到備忘錄保存')).catch(()=>prompt('請手動全選複製：', text));
+  } else prompt('請手動全選複製：', text);
+}
+function importJournal(){
+  const text=prompt('貼上先前備份的完整文字：');
+  if(!text) return;
+  try{
+    const pack=JSON.parse(text);
+    if(pack.settings){ SETTINGS=Object.assign(SETTINGS, pack.settings); saveSettings(); }
+    if(Array.isArray(pack.customFoods)){ CUSTOM_FOODS=pack.customFoods; saveCustomFoods(); }
+    if(pack.journal && pack.journal.days){ JOURNAL=pack.journal; localStorage.setItem(k('if711-journal-v1'), JSON.stringify(JOURNAL)); }
+    if(pack.today && pack.today.date===todayKey()){
+      STATE=Object.assign({ date:todayKey(), water:0, meals:emptyMeals() }, pack.today);
+      STATE.meals=Object.assign(emptyMeals(), pack.today.meals||{});
+      saveState();
+    }
+    toast('紀錄已還原'); renderAll();
+  }catch(e){ toast('備份格式不正確'); }
 }
 
 function applySettings(){
@@ -972,9 +1200,10 @@ function renderAll(){
   if(currentTab==='foods') renderFoods();
   if(currentTab==='log') renderLog();
 }
-renderAll();
+if(restoreSession()) enterApp();
+else showAuth();
 setInterval(()=>{
-  if(currentTab!=='home') return;
+  if(!CURRENT_USER || currentTab!=='home') return;
   const st=fastingStatus();
   const clock=document.querySelector('.hero .clock');
   const label=document.querySelector('.hero .clock + .muted');

@@ -1,0 +1,19 @@
+{
+  "name": "7-11 18:6 減脂計畫",
+  "short_name": "18:6 減脂",
+  "description": "31歲男性 170cm 98kg 專用 7-ELEVEN 18:6 間歇性斷食減脂助手",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0B1220",
+  "theme_color": "#0B1220",
+  "lang": "zh-Hant",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

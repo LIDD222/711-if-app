@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <meta name="theme-color" content="#071018" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="18:6 減脂" />
+  <title>7-11 18:6 減脂計畫</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #071018; --card: #101922; --card2: #16202b;
+      --line: rgba(148,163,184,.16); --text: #F1F5F9; --muted: #94A3B8;
+      --green: #22C55E; --cyan: #22D3EE; --amber: #F59E0B; --rose: #FB7185; --blue: #60A5FA;
+      --safe: env(safe-area-inset-bottom, 12px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: "PingFang TC","Noto Sans TC","SF Pro TC",system-ui,sans-serif; }
+    body { min-height: 100dvh; padding-bottom: calc(78px + var(--safe)); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    .wrap { max-width: 520px; margin: 0 auto; padding: 14px 16px 8px; }
+    header.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+    .eyebrow { color: var(--muted); font-size: 12px; letter-spacing: .08em; }
+    h1 { font-size: 22px; margin: 2px 0 0; font-weight: 800; }
+    h2 { font-size: 16px; margin: 0 0 10px; }
+    .chip { background: rgba(34,197,94,.12); color: var(--green); border: 1px solid rgba(34,197,94,.28); border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .chip.fast { background: rgba(34,211,238,.12); color: var(--cyan); border-color: rgba(34,211,238,.28); }
+    .card { background: linear-gradient(180deg, rgba(22,32,43,.96), rgba(16,25,34,.96)); border: 1px solid var(--line); border-radius: 20px; padding: 16px; margin-bottom: 12px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .stat { background: var(--card2); border-radius: 16px; padding: 12px; }
+    .stat b { display: block; font-size: 18px; margin-top: 4px; }
+    .stat span { color: var(--muted); font-size: 11px; }
+    .timer-ring { width: 168px; height: 168px; margin: 6px auto 8px; position: relative; }
+    .timer-ring svg { transform: rotate(-90deg); }
+    .timer-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .timer-center strong { font-size: 26px; letter-spacing: .02em; }
+    .timer-center small { color: var(--muted); margin-top: 2px; }
+    .bar { height: 8px; background: #0b141c; border-radius: 99px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--green), var(--cyan)); width: 0; transition: width .35s ease; }
+    .bar.amber > i { background: linear-gradient(90deg, var(--amber), #F97316); }
+    .bar.rose > i { background: linear-gradient(90deg, var(--rose), #E11D48); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .btn { border: 0; border-radius: 14px; padding: 12px 14px; font-weight: 700; background: #1e293b; cursor: pointer; }
+    .btn.primary { background: linear-gradient(90deg, #16A34A, #0891B2); color: #062016; }
+    .btn.ghost { background: transparent; border: 1px solid var(--line); }
+    .btn.danger { background: rgba(244,63,94,.14); color: #fda4af; }
+    .btn.full { width: 100%; }
+    .btn.sm { padding: 8px 10px; font-size: 13px; border-radius: 12px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; background: #0b141c; padding: 5px; border-radius: 14px; }
+    .seg button { border: 0; background: transparent; color: var(--muted); border-radius: 10px; padding: 9px 6px; font-weight: 700; font-size: 13px; }
+    .seg button.on { background: #1e2a37; color: var(--text); }
+    .meal { border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-top: 10px; background: rgba(7,16,24,.35); }
+    .item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px dashed rgba(148,163,184,.12); }
+    .item:last-child { border-bottom: 0; }
+    .food { background: var(--card2); border-radius: 14px; padding: 12px; margin-bottom: 8px; }
+    .tag { font-size: 10px; border-radius: 999px; padding: 3px 7px; background: rgba(96,165,250,.12); color: var(--blue); }
+    .tag.good { background: rgba(34,197,94,.12); color: var(--green); }
+    .tag.warn { background: rgba(251,113,133,.12); color: var(--rose); }
+    .tag.cam { background: rgba(245,158,11,.14); color: var(--amber); }
+    .search { width: 100%; background: #0b141c; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; outline: none; }
+    nav.tabbar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(7,16,24,.92); backdrop-filter: blur(16px); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4,1fr); padding: 8px 8px calc(8px + var(--safe)); z-index: 20; }
+    nav.tabbar button { background: none; border: 0; color: var(--muted); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    nav.tabbar button.on { color: var(--green); }
+    nav.tabbar svg { width: 22px; height: 22px; }
+    .hidden { display: none !important; }
+    .water { display: grid; grid-template-columns: repeat(8,1fr); gap: 6px; }
+    .drop { height: 34px; border-radius: 10px; background: #0b141c; border: 1px solid var(--line); }
+    .drop.on { background: linear-gradient(180deg, #67e8f9, #0891b2); border-color: transparent; }
+    .note { font-size: 12px; line-height: 1.7; color: #cbd5e1; }
+    .disclaimer { font-size: 11px; color: #64748b; line-height: 1.55; }
+    .kpi { font-variant-numeric: tabular-nums; }
+    label.field { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+    input.field, select.field, textarea.field { width: 100%; background: #0b141c; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    textarea.field { min-height: 72px; resize: vertical; }
+    .toast { position: fixed; left: 50%; bottom: calc(92px + var(--safe)); transform: translateX(-50%); background: #14532d; color: #dcfce7; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; z-index: 80; max-width: 86%; }
+    .qty { display: flex; align-items: center; gap: 6px; }
+    .qty button { width: 28px; height: 28px; border-radius: 8px; border: 0; background: #1e293b; font-weight: 800; }
+    .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.62); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+    .sheet .panel { width: 100%; max-width: 520px; max-height: 92dvh; overflow: auto; background: #0f1720; border-radius: 22px 22px 0 0; padding: 16px 16px calc(18px + var(--safe)); }
+    .preview { width: 100%; max-height: 220px; object-fit: contain; border-radius: 14px; background: #000; }
+    .ocr-box { white-space: pre-wrap; font-size: 11px; color: #94a3b8; background: #0b141c; border-radius: 12px; padding: 10px; max-height: 120px; overflow: auto; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .fabrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .hero { text-align: center; padding: 18px 12px 14px; border-radius: 22px; margin-bottom: 12px; }
+    .hero.eat { background: linear-gradient(180deg,#14532d,#0b1f16); border: 1px solid rgba(34,197,94,.35); }
+    .hero.fast { background: linear-gradient(180deg,#0e3a4a,#0a1b24); border: 1px solid rgba(34,211,238,.3); }
+    .hero .big { font-size: 28px; font-weight: 800; letter-spacing: .04em; margin: 4px 0 2px; }
+    .hero .clock { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .slots { display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 6px; margin-top: 12px; }
+    .slot { background: rgba(0,0,0,.25); border-radius: 12px; padding: 8px 6px; font-size: 11px; color: #94a3b8; }
+    .slot b { display: block; font-size: 13px; color: #e2e8f0; margin-top: 2px; }
+    .slot.on-eat { outline: 2px solid #22c55e; color: #bbf7d0; }
+    .slot.on-fast { outline: 2px solid #22d3ee; color: #a5f3fc; }
+    .goal { border-radius: 16px; padding: 12px; background: var(--card2); margin-bottom: 8px; }
+    .goal.ok { box-shadow: inset 3px 0 0 #22c55e; }
+    .goal.no { box-shadow: inset 3px 0 0 #f59e0b; }
+    .goal.over { box-shadow: inset 3px 0 0 #fb7185; }
+    .badge { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 8px; }
+    .badge.ok { background: rgba(34,197,94,.16); color: #86efac; }
+    .badge.no { background: rgba(245,158,11,.16); color: #fcd34d; }
+    .badge.over { background: rgba(251,113,133,.16); color: #fda4af; }
+    .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .qfood { background: #0b141c; border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: left; }
+    .qfood b { display: block; font-size: 13px; line-height: 1.3; margin-bottom: 4px; }
+    .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
+    .filters button { flex: 0 0 auto; border: 0; background: #0b141c; color: var(--muted); border-radius: 999px; padding: 7px 10px; font-size: 12px; font-weight: 700; }
+    .filters button.on { background: #1e3a2f; color: #86efac; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="view-home"></div>
+    <div id="view-menu" class="hidden"></div>
+    <div id="view-foods" class="hidden"></div>
+    <div id="view-log" class="hidden"></div>
+  </div>
+  <div id="modal"></div>
+
+  <nav class="tabbar">
+    <button class="on" data-tab="home" onclick="showTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l8-8 8 8"/><path d="M6 10v10h12V10"/></svg>今日
+    </button>
+    <button data-tab="menu" onclick="showTab('menu')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>餐盤
+    </button>
+    <button data-tab="foods" onclick="showTab('foods')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>食物庫
+    </button>
+    <button data-tab="log" onclick="showTab('log')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8h14M5 16h14"/></svg>設定
+    </button>
+  </nav>
+
+  <input id="cam-input" type="file" accept="image/*" capture="environment" class="hidden" />
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const APP_VERSION = '2026.08.29-online';
+const BASE = { sex:'male', age:31, height:170, eatStart:14, eatEnd:20, sodiumCap:2400 };
+const MEALS = [
+  {id:'m1400', time:'14:00', label:'打破斷食'},
+  {id:'m1700', time:'17:00', label:'中段補充'},
+  {id:'m1930', time:'19:30', label:'關窗前主餐'},
+  {id:'extra', time:'其他', label:'額外／加菜'}
+];
+
+function loadSettings(){
+  try { return Object.assign({ weight:98, activity:1.2, proteinPerKg:1.63, waterPerKg:38 }, JSON.parse(localStorage.getItem('if711-settings')||'{}')); }
+  catch(e){ return { weight:98, activity:1.2, proteinPerKg:1.63, waterPerKg:38 }; }
+}
+let SETTINGS = loadSettings();
+function saveSettings(){ localStorage.setItem('if711-settings', JSON.stringify(SETTINGS)); }
+
+function targets(){
+  const w = SETTINGS.weight;
+  const bmr = 10*w + 6.25*BASE.height - 5*BASE.age + 5;
+  const tdee = bmr * SETTINGS.activity;
+  const cal = Math.round(Math.max(1600, tdee - 520));
+  const protein = Math.round(w * SETTINGS.proteinPerKg);
+  const water = Math.round(w * SETTINGS.waterPerKg / 50) * 50;
+  const fat = Math.round(w * 0.5);
+  const carb = Math.max(80, Math.round((cal - protein*4 - fat*9)/4));
+  return {
+    bmr: Math.round(bmr*10)/10, tdeeSit: Math.round(bmr*1.2), tdeeLight: Math.round(bmr*1.375),
+    tdee: Math.round(tdee), cal, protein, water, fat, carb,
+    bmi: Math.round((w/((BASE.height/100)**2))*10)/10, deficit: Math.round(tdee-cal)
+  };
+}
+
+const FOODS = [
+  {id:'dacheng', name:'大成法式舒肥嫩雞胸', cat:'蛋白', kcal:104, p:22.4, f:1.4, c:0, na:250, note:'最低熱量核心蛋白'},
+  {id:'cp-herb', name:'卜蜂義式香草雞胸肉', cat:'蛋白', kcal:151, p:26.5, f:3.9, c:2.5, na:375, note:'單包蛋白最高之一'},
+  {id:'21-chili', name:'21Plus 剝皮辣椒雞胸', cat:'蛋白', kcal:163, p:23, f:5, c:4, na:450, note:'重口味替換，鈉偏高'},
+  {id:'21-pepper', name:'21Plus 椒麻雞胸肉', cat:'蛋白', kcal:117, p:23.6, f:1.8, c:1.6, na:620, note:'蛋白高但鈉偏高'},
+  {id:'skewer', name:'日式雞腿肉串燒', cat:'蛋白', kcal:140, p:19.3, f:5, c:4.2, na:325, note:'勿額外沾醬'},
+  {id:'gizzard', name:'爆炒滷雞胗', cat:'蛋白', kcal:173, p:21.6, f:7.3, c:5.3, na:450, note:'務必濾除醬汁'},
+  {id:'duck', name:'元進莊鴨賞', cat:'蛋白', kcal:125, p:7.4, f:8.8, c:4.1, na:400, note:'僅偶爾配菜'},
+  {id:'soy', name:'統一陽光無糖高纖豆漿', cat:'飲品', kcal:183, p:15.3, f:8.6, c:15.8, na:76, note:'高纖低鈉必備'},
+  {id:'soy-blue', name:'統一陽光無加糖超優蛋白豆漿', cat:'飲品', kcal:170, p:20.6, f:7, c:10, na:80, note:'藍色瓶子，蛋白更高'},
+  {id:'soy51', name:'特濃5.1無糖濃豆漿', cat:'飲品', kcal:190, p:19.1, f:8, c:10, na:80, note:'快速補蛋白'},
+  {id:'eggwhite', name:'石安牧場香滷蛋白丁', cat:'蛋白', kcal:33, p:6.6, f:0, c:1.5, na:326, note:'零脂但鈉高，限量'},
+  {id:'teaegg', name:'茶葉蛋', cat:'蛋白', kcal:70, p:7, f:5, c:0, na:150, note:'一天建議最多2顆'},
+  {id:'latte', name:'CITY CAFE 榛果摩卡高蛋白拿鐵', cat:'飲品', kcal:150, p:22, f:2, c:10, na:80, note:'訓後 BCAA 補充'},
+  {id:'mypro', name:'Myprotein 奶茶蛋白飲 200ml', cat:'飲品', kcal:82, p:15, f:0, c:5, na:40, note:'液態蛋白不佔胃'},
+  {id:'potato', name:'夯番薯 中型約150g', cat:'碳水', kcal:180, p:2, f:0.3, c:41.7, na:55, note:'高鉀抗鈉水腫'},
+  {id:'onigiri', name:'哇沙米秋鮭飯糰', cat:'碳水', kcal:200, p:5, f:2, c:40, na:300, note:'破斷食第一餐'},
+  {id:'veg', name:'一日野菜五色鮮蔬（不加醬）', cat:'蔬菜', kcal:52, p:2.2, f:0.9, c:8.8, na:71, note:'禁千島／凱薩醬'},
+  {id:'edamame', name:'鹽味毛豆 66g', cat:'零食', kcal:97, p:8, f:4, c:6, na:315, note:'注意外殼鹽分'},
+  {id:'nuts', name:'統一有機綜合堅果 28g', cat:'脂肪', kcal:174, p:5.3, f:16, c:5, na:3, note:'優質脂肪來源'},
+  {id:'bento-veg', name:'繽紛鮮蔬烤雞便當', cat:'便當', kcal:353, p:20.4, f:7.4, c:55.6, na:800, note:'微波便當相對安全'},
+  {id:'bento-pro', name:'增雞蛋白餐', cat:'便當', kcal:595, p:31.1, f:20.1, c:72.4, na:1123, note:'僅訓後日使用'},
+  {id:'bento-roast', name:'香烤雞胸鮮蔬餐', cat:'便當', kcal:355, p:18.5, f:6.4, c:55.8, na:622, note:'均衡輕食便當'},
+  {id:'oden-chx', name:'關東煮 炙燒雞胸肉（瀝乾）', cat:'關東煮', kcal:48, p:9.2, f:1, c:0, na:200, note:'嚴禁喝湯'},
+  {id:'oden-radish', name:'關東煮 白蘿蔔（瀝乾）', cat:'關東煮', kcal:8, p:0.2, f:0.1, c:1.5, na:61, note:'低卡蔬菜'},
+  {id:'oden-tofu', name:'關東煮 中華油豆腐（瀝乾）', cat:'關東煮', kcal:60, p:5, f:3, c:2, na:91, note:'瀝乾後食用'},
+  {id:'oden-sprout', name:'關東煮 筊白筍（瀝乾）', cat:'關東煮', kcal:7, p:0.5, f:0, c:1.2, na:78, note:'低卡首選'},
+  {id:'chawan', name:'石安牧場日式茶碗蒸', cat:'蛋白', kcal:90, p:8, f:5, c:3, na:300, note:'溫熱變化餐'},
+  {id:'salad', name:'一日野菜凱薩沙拉（不加醬）', cat:'蔬菜', kcal:40, p:2, f:0.5, c:6, na:50, note:'丟掉醬包'},
+  {id:'ban', name:'香蕉 中型', cat:'碳水', kcal:105, p:1.3, f:0.4, c:27, na:1, note:'高鉀，對抗水腫'},
+  {id:'blackcoffee', name:'CITY CAFE 美式咖啡（無糖）', cat:'飲品', kcal:5, p:0.3, f:0, c:0, na:5, note:'斷食期可喝'},
+  {id:'greentea', name:'無糖綠茶／烏龍', cat:'飲品', kcal:0, p:0, f:0, c:0, na:0, note:'斷食期可喝'},
+  {id:'cp-pepper', name:'卜蜂蒜香黑胡椒雞胸', cat:'蛋白', kcal:126, p:21.4, f:3.2, c:2, na:400, note:'常見吊掛雞胸'},
+  {id:'21-herb-strip', name:'21Plus 炙烤香草雞胸條', cat:'蛋白', kcal:114, p:20.3, f:2.5, c:2, na:426, note:'鈉相對較低'},
+  {id:'dacheng-koji', name:'大成鹽麴嫩雞胸', cat:'蛋白', kcal:136, p:25.3, f:2.5, c:2, na:380, note:'口感較嫩'},
+  {id:'rose-oil-chx', name:'鄧師傅玫瑰油雞', cat:'蛋白', kcal:109, p:20, f:2.5, c:1, na:350, note:'熱量偏低雞胸'},
+  {id:'water-egg', name:'石安牧場溫泉蛋／溏心蛋', cat:'蛋白', kcal:70, p:6.5, f:4.8, c:0.6, na:120, note:'比茶葉蛋鈉低'},
+  {id:'salt-egg2', name:'玫瑰鹽水煮蛋 2顆', cat:'蛋白', kcal:98, p:9.2, f:6.8, c:1, na:180, note:'雙蛋蛋白補充'},
+  {id:'yanoon58', name:'耶濃 5.8醇濃無糖豆漿', cat:'飲品', kcal:200, p:27.6, f:8, c:10, na:90, note:'超商豆漿蛋白最高之一'},
+  {id:'imei53', name:'義美 5.3厚濃無加糖豆漿 400ml', cat:'飲品', kcal:228, p:21.2, f:10, c:12, na:80, note:'全豆濃豆漿'},
+  {id:'kuangchuan51', name:'光泉特濃5.1無加糖豆漿 375ml', cat:'飲品', kcal:186, p:19.1, f:8, c:10, na:80, note:'小瓶高蛋白'},
+  {id:'soy-black', name:'統一陽光無加糖黑豆漿', cat:'飲品', kcal:146, p:14.4, f:7, c:8, na:70, note:'花青素黑豆'},
+  {id:'city-amer-l', name:'CITY CAFE 美式咖啡 大杯無糖', cat:'飲品', kcal:8, p:0.4, f:0, c:1, na:8, note:'斷食期可喝'},
+  {id:'city-latte', name:'CITY CAFE 拿鐵（無糖）中杯', cat:'飲品', kcal:120, p:6, f:5, c:10, na:80, note:'有熱量，不算斷食'},
+  {id:'protein-latte-orig', name:'CITY CAFE 原味高蛋白拿鐵', cat:'飲品', kcal:140, p:20, f:2, c:10, na:80, note:'訓後蛋白咖啡'},
+  {id:'onigiri-smoke-chx', name:'櫸木燻雞飯糰', cat:'飯糰', kcal:215, p:8, f:5, c:34, na:380, note:'官網熱量215'},
+  {id:'onigiri-salmon-smoke', name:'新極上飯糰-煙燻銀鮭', cat:'飯糰', kcal:221, p:8, f:5, c:35, na:400, note:'官網熱量221'},
+  {id:'onigiri-salmon-char', name:'新極上飯糰-炭烤銀鮭', cat:'飯糰', kcal:190, p:7.5, f:3.5, c:33, na:380, note:'官網熱量190'},
+  {id:'onigiri-belly', name:'新極上飯糰-炙烤鮭魚腹', cat:'飯糰', kcal:184, p:7, f:4, c:31, na:360, note:'官網熱量184'},
+  {id:'onigiri-mentaiko', name:'新極上飯糰-炙燒明太子鮭魚', cat:'飯糰', kcal:195, p:7.5, f:4, c:32, na:420, note:'官網熱量195'},
+  {id:'onigiri-raw-salmon', name:'新極上飯糰-蔥鹽生鮭', cat:'飯糰', kcal:196, p:8, f:4, c:32, na:390, note:'官網熱量196'},
+  {id:'onigiri-shrimp', name:'新極上飯糰-天使紅蝦', cat:'飯糰', kcal:214, p:8, f:4, c:35, na:400, note:'官網熱量214'},
+  {id:'onigiri-ikura', name:'新極上飯糰-鮭魚鮭魚卵', cat:'飯糰', kcal:220, p:8, f:5, c:34, na:430, note:'官網熱量220'},
+  {id:'onigiri-yaki', name:'炭火燒肉飯糰', cat:'飯糰', kcal:179, p:6, f:4, c:30, na:350, note:'官網熱量179'},
+  {id:'onigiri-porkfloss', name:'御選肉鬆飯糰', cat:'飯糰', kcal:248, p:6, f:8, c:36, na:420, note:'官網熱量248'},
+  {id:'onigiri-tuna-veg', name:'雙蔬鮪魚飯糰', cat:'飯糰', kcal:210, p:7, f:5, c:34, na:380, note:'常見款'},
+  {id:'onigiri-padkrao', name:'頌丹樂-泰式打拋豬飯糰', cat:'飯糰', kcal:202, p:7, f:6, c:30, na:450, note:'星級饗宴'},
+  {id:'onigiri-satay', name:'帕泰家沙嗲烤豬肉飯糰', cat:'飯糰', kcal:293, p:9, f:10, c:38, na:500, note:'星級饗宴'},
+  {id:'onigiri-beef-pepper', name:'米香-黑胡椒紅酒牛肉飯糰', cat:'飯糰', kcal:214, p:8, f:6, c:32, na:430, note:'星級饗宴'},
+  {id:'onigiri-fuhang', name:'阜杭豆漿-經典飯糰', cat:'飯糰', kcal:469, p:12, f:16, c:65, na:600, note:'熱量偏高'},
+  {id:'onigiri-fuhang-rice', name:'阜杭豆漿-里肌肉蛋紫米飯糰', cat:'飯糰', kcal:422, p:14, f:12, c:58, na:580, note:'紫米款'},
+  {id:'onigiri-crystal', name:'晶華-爆蛋肉燥新極大飯糰', cat:'飯糰', kcal:312, p:10, f:10, c:42, na:550, note:'星級饗宴'},
+  {id:'sushi-giant-floss', name:'肉鬆海苔新極大壽司', cat:'飯糰', kcal:440, p:10, f:14, c:64, na:620, note:'官網440kcal'},
+  {id:'grip-mentaiko-egg', name:'星宇握便當-明太子火腿厚蛋', cat:'便當', kcal:379, p:14, f:12, c:50, na:700, note:'區域販售'},
+  {id:'grip-fenqihu', name:'奮起湖秘製雙拼握便當', cat:'便當', kcal:419, p:15, f:14, c:55, na:750, note:'官網419'},
+  {id:'grip-railway', name:'台鐵梅干扣肉握便當', cat:'便當', kcal:416, p:14, f:16, c:50, na:800, note:'鈉偏高'},
+  {id:'grip-pepper-chx', name:'握便當-黑胡椒烤雞', cat:'便當', kcal:334, p:16, f:8, c:46, na:650, note:'相對好選'},
+  {id:'bento-21-leg', name:'21Plus 香草烤雞腿時蔬餐', cat:'便當', kcal:408, p:25.8, f:10, c:48, na:850, note:'訓練日可接受'},
+  {id:'bento-lowcarb-pork', name:'松阪豬花椰菜飯減醣餐', cat:'便當', kcal:350, p:18, f:12, c:28, na:700, note:'澱粉較低'},
+  {id:'bento-sweetpotato-salad', name:'雙色地瓜雞胸沙拉餐', cat:'便當', kcal:186, p:16, f:5, c:18, na:500, note:'低卡沙拉餐'},
+  {id:'bento-tofu-fish', name:'豆酥烤魚鮮蔬餐盒', cat:'便當', kcal:380, p:20, f:10, c:48, na:750, note:'魚主菜'},
+  {id:'bento-nola', name:'紐奧良風味鮮蔬烤雞', cat:'便當', kcal:428, p:20.5, f:12, c:52, na:800, note:'調味較重'},
+  {id:'bento-cauli-chx', name:'花椰菜飯雞肉餐盒', cat:'便當', kcal:280, p:18, f:8, c:22, na:650, note:'低碳選項'},
+  {id:'bento-green-curry', name:'帕泰家-泰式綠咖哩嫩雞飯', cat:'便當', kcal:668, p:22, f:24, c:80, na:1100, note:'熱量高，訓練日才考慮'},
+  {id:'bento-padkrao-noodle', name:'頌丹樂-遇見泰式打拋雞拌麵', cat:'便當', kcal:568, p:20, f:18, c:72, na:1000, note:'鈉高'},
+  {id:'bento-crab-tofu', name:'米香-蟹黃豆腐煲燴飯', cat:'便當', kcal:627, p:18, f:22, c:82, na:1100, note:'熱量高'},
+  {id:'bento-chili-chicken-rice', name:'富錦樹-剝皮辣椒雞燴飯', cat:'便當', kcal:605, p:22, f:18, c:78, na:1050, note:'熱量高'},
+  {id:'bento-oyako', name:'米香-催淚蛋親子丼飯', cat:'便當', kcal:636, p:24, f:20, c:80, na:1000, note:'熱量高'},
+  {id:'bento-friedchx-don', name:'韓式炸雞起司丼', cat:'便當', kcal:700, p:24, f:28, c:78, na:1200, note:'高熱量'},
+  {id:'bento-vege-redyeast', name:'塔香杏鮑菇紅麴飯（素）', cat:'便當', kcal:568, p:14, f:18, c:82, na:900, note:'素食但偏油'},
+  {id:'noodle-spicy-cold', name:'極饗經典麻辣涼麵', cat:'麵食', kcal:727, p:15, f:35, c:70, na:1100, note:'高熱量高鈉'},
+  {id:'noodle-garlic-sesame', name:'蒜辣麻醬涼麵', cat:'麵食', kcal:650, p:14.4, f:30.8, c:78.9, na:1249, note:'醬料熱量高'},
+  {id:'noodle-sesame', name:'特選麻醬涼麵', cat:'麵食', kcal:626, p:14.4, f:27.5, c:80.2, na:1097, note:'可只吃一半麵'},
+  {id:'noodle-ham-cold', name:'極饗豪華川辣火腿涼麵', cat:'麵食', kcal:618, p:14.4, f:27.5, c:61.2, na:1097, note:'鈉高'},
+  {id:'noodle-chicken-cold', name:'極饗豪華雞絲涼麵', cat:'麵食', kcal:607, p:21.5, f:29, c:62, na:1080, note:'涼麵裡蛋白較高'},
+  {id:'noodle-yakiniku', name:'御選乾杯炭烤燒肉拌麵', cat:'麵食', kcal:570, p:16.8, f:18.2, c:49.5, na:670, note:'相對涼麵鈉低一些'},
+  {id:'oden-egg', name:'關東煮 黃金玉子揚（瀝乾）', cat:'關東煮', kcal:107, p:6, f:7, c:6, na:250, note:'官網107kcal，不喝湯'},
+  {id:'oden-babyveg', name:'關東煮 翠玉娃娃菜（瀝乾）', cat:'關東煮', kcal:6, p:0.6, f:0, c:1, na:80, note:'超低卡蔬菜'},
+  {id:'oden-roe-bag', name:'關東煮 魚卵福袋（瀝乾）', cat:'關東煮', kcal:51, p:3, f:2.5, c:4, na:280, note:'不喝湯'},
+  {id:'oden-shrimp-cake', name:'關東煮 金黃蝦仁餅（瀝乾）', cat:'關東煮', kcal:70, p:4, f:3, c:6, na:260, note:'不喝湯'},
+  {id:'oden-mushroom', name:'關東煮 鮮香菇（瀝乾）', cat:'關東煮', kcal:11, p:1, f:0.2, c:2, na:90, note:'低卡'},
+  {id:'oden-takoyaki', name:'關東煮 章魚燒串（瀝乾）', cat:'關東煮', kcal:49, p:2.5, f:2, c:5, na:220, note:'不喝湯'},
+  {id:'oden-chx-ball', name:'關東煮 日式雞肉丸（瀝乾）', cat:'關東煮', kcal:83, p:6, f:4, c:5, na:300, note:'不喝湯'},
+  {id:'oden-fishcake', name:'關東煮 日本一正炸魚餅（瀝乾）', cat:'關東煮', kcal:42, p:2.5, f:1.5, c:4, na:240, note:'不喝湯'},
+  {id:'oden-roe-roll', name:'關東煮 飛魚卵海鮮卷（瀝乾）', cat:'關東煮', kcal:46, p:3, f:1.5, c:5, na:338, note:'鈉偏高'},
+  {id:'oden-blood', name:'關東煮 米血糕（瀝乾）', cat:'關東煮', kcal:129, p:4, f:2, c:24, na:189, note:'澱粉較高'},
+  {id:'oden-harusame', name:'關東煮 春雨（瀝乾）', cat:'關東煮', kcal:108, p:1, f:0.5, c:24, na:280, note:'粉類主食'},
+  {id:'oden-noodle', name:'關東煮 科學麵（瀝乾）', cat:'關東煮', kcal:188, p:3, f:8, c:26, na:350, note:'熱量偏高'},
+  {id:'oden-cabbage-roll', name:'關東煮 高麗菜捲（瀝乾）', cat:'關東煮', kcal:45, p:2, f:1.5, c:5, na:200, note:'蔬菜捲'},
+  {id:'oden-bitter', name:'關東煮 手工苦瓜封（瀝乾）', cat:'關東煮', kcal:69, p:3, f:3, c:6, na:220, note:'不喝湯'},
+  {id:'oden-bamboo', name:'關東煮 綠竹筍（瀝乾）', cat:'關東煮', kcal:12, p:1, f:0, c:2, na:80, note:'低卡蔬菜'},
+  {id:'oden-kingoyster', name:'關東煮 杏鮑菇（瀝乾）', cat:'關東煮', kcal:18, p:1.5, f:0.2, c:3, na:90, note:'低卡'},
+  {id:'oden-napa', name:'關東煮 翠綠白菜（瀝乾）', cat:'關東煮', kcal:10, p:0.8, f:0, c:2, na:85, note:'低卡'},
+  {id:'oden-konjac', name:'關東煮 白玉／蒟蒻（瀝乾）', cat:'關東煮', kcal:8, p:0.2, f:0, c:2, na:70, note:'低卡填充'},
+  {id:'salad-caesar-chx', name:'凱薩雞肉沙拉（少醬）', cat:'沙拉', kcal:180, p:16, f:8, c:10, na:450, note:'醬減半'},
+  {id:'salad-sweetpotato-chx', name:'地瓜雞胸肉沙拉', cat:'沙拉', kcal:134, p:10.9, f:4.8, c:11.9, na:632, note:'鈉要注意'},
+  {id:'salad-photosyn', name:'光合農場沙拉／一日野菜', cat:'沙拉', kcal:55, p:2.5, f:1, c:9, na:80, note:'不加醬'},
+  {id:'sandwich-nola-chx', name:'紐奧良風味鮮蔬烤雞三明治', cat:'三明治', kcal:280, p:16, f:8, c:32, na:550, note:'常見早餐款'},
+  {id:'sandwich-ham-egg', name:'火腿蛋三明治', cat:'三明治', kcal:320, p:14, f:14, c:32, na:600, note:'估算值，請對包裝'},
+  {id:'soup-tomato', name:'完熟番茄蔬菜湯', cat:'湯品', kcal:60, p:2, f:1.5, c:10, na:400, note:'微波湯'},
+  {id:'soup-miso', name:'味噌湯', cat:'湯品', kcal:45, p:3, f:1.5, c:5, na:550, note:'鈉高，可少喝'},
+  {id:'fruit-cut', name:'綜合切盒水果', cat:'蔬果', kcal:80, p:1, f:0.2, c:20, na:5, note:'視盒裝份量'},
+  {id:'corn', name:'蒸玉米', cat:'蔬果', kcal:180, p:6, f:2.5, c:36, na:20, note:'原型食物'},
+  {id:'potato-s', name:'夯番薯 小型約100g', cat:'碳水', kcal:120, p:1.3, f:0.2, c:28, na:35, note:'較小條約'},
+  {id:'protein-bar-ng', name:'雞肉蛋白棒（不推薦）', cat:'點心', kcal:195, p:10.3, f:14.4, c:6.1, na:572, note:'脂肪常高於蛋白，慎選'}
+];
+
+const MODULES = {
+  A: { title:'休息日範本', items:{
+    m1400:['potato','soy','cp-herb'],
+    m1700:['dacheng','teaegg','teaegg','nuts','soy','mypro'],
+    m1930:['bento-veg','dacheng','veg','eggwhite'],
+    extra:[]
+  }},
+  B: { title:'訓練日範本', items:{
+    m1400:['onigiri','dacheng','teaegg','soy'],
+    m1700:['latte','edamame'],
+    m1930:['bento-pro','cp-herb','salad','soy'],
+    extra:[]
+  }},
+  C: { title:'關東煮變化範本', items:{
+    m1400:['potato','soy','oden-chx','oden-chx','oden-radish','oden-tofu','onigiri'],
+    m1700:['skewer','chawan','mypro'],
+    m1930:['dacheng','dacheng','eggwhite','eggwhite','nuts','potato','teaegg'],
+    extra:[]
+  }}
+};
+
+function loadCustomFoods(){
+  try { return JSON.parse(localStorage.getItem('if711-custom-foods')||'[]'); }
+  catch(e){ return []; }
+}
+let CUSTOM_FOODS = loadCustomFoods();
+function saveCustomFoods(){ localStorage.setItem('if711-custom-foods', JSON.stringify(CUSTOM_FOODS)); }
+function allFoods(){ return FOODS.concat(CUSTOM_FOODS); }
+function foodById(id){ return allFoods().find(f => f.id === id); }
+function todayKey(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function emptyMeals(){ return { m1400:[], m1700:[], m1930:[], extra:[] }; }
+function itemFromFood(f, src){
+  return { uid: uid(), name:f.name, kcal:+f.kcal||0, p:+f.p||0, f:+f.f||0, c:+f.c||0, na:+f.na||0, qty:1, src: src||'庫', foodId:f.id||null };
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+function loadState(){
+  const raw = localStorage.getItem('if711-state-v2');
+  const base = { date: todayKey(), meals: emptyMeals(), water: 0 };
+  if(!raw) return base;
+  try {
+    const s = JSON.parse(raw);
+    if(s.date !== todayKey()) return { date: todayKey(), meals: emptyMeals(), water: 0 };
+    s.meals = Object.assign(emptyMeals(), s.meals||{});
+    return Object.assign(base, s);
+  } catch(e){ return base; }
+}
+function saveState(){ localStorage.setItem('if711-state-v2', JSON.stringify(STATE)); }
+let STATE = loadState();
+
+function allItems(){ return MEALS.flatMap(m => STATE.meals[m.id]||[]); }
+function lineMacros(it){
+  const q = it.qty || 1;
+  return { kcal:it.kcal*q, p:it.p*q, f:it.f*q, c:it.c*q, na:it.na*q };
+}
+function sumList(list){
+  return list.reduce((a,it) => {
+    const x = lineMacros(it);
+    a.kcal+=x.kcal; a.p+=x.p; a.f+=x.f; a.c+=x.c; a.na+=x.na;
+    return a;
+  }, {kcal:0,p:0,f:0,c:0,na:0});
+}
+function currentIntake(){
+  const s = sumList(allItems());
+  return { kcal:Math.round(s.kcal), p:Math.round(s.p*10)/10, f:Math.round(s.f*10)/10, c:Math.round(s.c*10)/10, na:Math.round(s.na) };
+}
+
+function nowParts(){ const n=new Date(); return {h:n.getHours(),m:n.getMinutes(),s:n.getSeconds()}; }
+function fastingStatus(){
+  const {h,m,s}=nowParts();
+  const mins=h*60+m+s/60, start=BASE.eatStart*60, end=BASE.eatEnd*60;
+  const eating = mins>=start && mins<end;
+  let remain = eating ? end-mins : (mins<start ? start-mins : (24*60-mins)+start);
+  const hh=Math.floor(remain/60), mm=Math.floor(remain%60), ss=Math.floor((remain*60)%60);
+  const windowLen = eating ? 6*60 : 18*60;
+  const pct = Math.max(0, Math.min(1, (windowLen-remain)/windowLen));
+  return { eating, hh, mm, ss, pct, label: eating?'進食中':'斷食中' };
+}
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(x=>x.remove());
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),1800);
+}
+function barClass(val, target, inverse){
+  if(inverse) return val>target?'rose':(val>target*0.85?'amber':'');
+  return val>target?'rose':'';
+}
+function closeModal(){ document.getElementById('modal').innerHTML=''; }
+
+let addTargetMeal = 'm1400';
+function suggestedMeal(){
+  const {h}=nowParts();
+  if(h>=19) return 'm1930';
+  if(h>=16) return 'm1700';
+  return 'm1400';
+}
+
+/* ---------- OCR ---------- */
+function normalizeOcr(text){
+  const fw='０１２３４５６７８９．，';
+  const hw='0123456789.,';
+  let s=text||'';
+  s=s.replace(/[０-９．，]/g, ch => hw[fw.indexOf(ch)] || ch);
+  return s
+    .replace(/[Oo]/g,'0')
+    .replace(/[Il]/g,'1')
+    .replace(/熟量|熱童|熱童量|能量/g,'熱量')
+    .replace(/蛋自質|蛋自賢|蛋自貢|蛋白貢/g,'蛋白質')
+    .replace(/脂防|脂訪/g,'脂肪')
+    .replace(/碳永化合物|碳水化物/g,'碳水化合物')
+    .replace(/納含量|鈉含童|納/g,'鈉')
+    .replace(/大卡|kcal|Kcal|卡路里|卡/gi,'大卡')
+    .replace(/公克|公充|g(?!\w)|克/gi,'公克')
+    .replace(/毫克|mg/gi,'毫克');
+}
+function grabNum(text, patterns){
+  for(const re of patterns){
+    const m = text.match(re);
+    if(m){ const n=parseFloat(m[1]); if(!isNaN(n)) return n; }
+  }
+  return '';
+}
+function parseNutrition(raw){
+  const t = normalizeOcr(raw).replace(/\s+/g,' ');
+  const kcal = grabNum(t, [
+    /熱量[^0-9]{0,12}(\d+\.?\d*)\s*大卡/,
+    /能量[^0-9]{0,12}(\d+\.?\d*)/,
+    /(\d+\.?\d*)\s*大卡/
+  ]);
+  const p = grabNum(t, [/蛋白質[^0-9]{0,12}(\d+\.?\d*)/]);
+  const fat = grabNum(t, [/(?<![飽和反式總])脂肪[^0-9]{0,12}(\d+\.?\d*)/, /脂肪[^0-9]{0,12}(\d+\.?\d*)/]);
+  const c = grabNum(t, [/碳水化合物[^0-9]{0,12}(\d+\.?\d*)/, /醣類[^0-9]{0,12}(\d+\.?\d*)/, /碳水[^0-9]{0,12}(\d+\.?\d*)/]);
+  const na = grabNum(t, [/鈉[^0-9]{0,12}(\d+\.?\d*)/]);
+  const servings = grabNum(t, [/本包裝含[^0-9]{0,6}(\d+\.?\d*)\s*份/, /含\s*(\d+\.?\d*)\s*份/]);
+  return { kcal, p, f:fat, c, na, servings: servings||1, raw };
+}
+
+function loadImage(src){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=reject;
+    img.src=src;
+  });
+}
+function canvasToUrl(canvas){ return canvas.toDataURL('image/jpeg',0.92); }
+function enhanceCanvas(srcCanvas, mode){
+  const c=document.createElement('canvas');
+  c.width=srcCanvas.width; c.height=srcCanvas.height;
+  const ctx=c.getContext('2d');
+  ctx.drawImage(srcCanvas,0,0);
+  const img=ctx.getImageData(0,0,c.width,c.height);
+  const d=img.data;
+  for(let i=0;i<d.length;i+=4){
+    let g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+    if(mode==='invert') g=255-g;
+    if(mode==='contrast' || mode==='invert'){ g=(g-128)*1.55+128; }
+    if(mode==='thresh') g = g>150?255: (g<110?0:g);
+    g=Math.max(0,Math.min(255,g));
+    d[i]=d[i+1]=d[i+2]=g;
+  }
+  ctx.putImageData(img,0,0);
+  return c;
+}
+async function fileToCanvas(file){
+  const url=URL.createObjectURL(file);
+  const img=await loadImage(url);
+  URL.revokeObjectURL(url);
+  let w=img.width, h=img.height;
+  const min=1600;
+  if(Math.max(w,h)<min){ const s=min/Math.max(w,h); w=Math.round(w*s); h=Math.round(h*s); }
+  const max=2400;
+  if(Math.max(w,h)>max){ const s=max/Math.max(w,h); w=Math.round(w*s); h=Math.round(h*s); }
+  const c=document.createElement('canvas');
+  c.width=w; c.height=h;
+  c.getContext('2d').drawImage(img,0,0,w,h);
+  return c;
+}
+function cropCanvas(src, part){
+  const c=document.createElement('canvas');
+  const x = part==='right' ? Math.round(src.width*0.42) : 0;
+  const y = part==='bottom' ? Math.round(src.height*0.35) : (part==='mid' ? Math.round(src.height*0.2) : 0);
+  const w = part==='right' ? src.width-x : src.width;
+  const h = part==='bottom' ? src.height-y : (part==='mid' ? Math.round(src.height*0.6) : src.height);
+  c.width=w; c.height=h;
+  c.getContext('2d').drawImage(src,x,y,w,h,0,0,w,h);
+  return c;
+}
+
+let ocrBusy=false, photoCanvas=null, photoUrl='';
+async function runOcr(dataUrl){
+  if(typeof Tesseract==='undefined') throw new Error('辨識套件尚未載入，請連網後重開此頁');
+  const workerOk = Tesseract;
+  const tries = [
+    {lang:'chi_tra+eng', psm:'6'},
+    {lang:'chi_tra+eng', psm:'4'},
+    {lang:'eng', psm:'6'}
+  ];
+  let best='';
+  for(const t of tries){
+    const el=document.getElementById('ocr-status');
+    if(el) el.textContent='辨識中（'+t.lang+' / 模式'+t.psm+'）…請保持畫面開啟';
+    try{
+      const res = await workerOk.recognize(dataUrl, t.lang, {
+        logger: m => {
+          if(m.status==='recognizing text'){
+            const s=document.getElementById('ocr-status');
+            if(s) s.textContent='辨識中 '+Math.round((m.progress||0)*100)+'%';
+          }
+        },
+        tessedit_pageseg_mode: t.psm
+      });
+      const text=res.data.text||'';
+      if(text.length>best.length) best=text;
+      const parsed=parseNutrition(text);
+      if(parsed.kcal!=='' && parsed.p!=='') return text;
+    }catch(e){}
+  }
+  return best;
+}
+
+function openAddSheet(opts){
+  const meal = opts.meal || addTargetMeal || suggestedMeal();
+  addTargetMeal = meal;
+  const parsed = opts.parsed || {kcal:'',p:'',f:'',c:'',na:'',servings:1,raw:''};
+  const name = opts.name || '';
+  const img = opts.img || '';
+  document.getElementById('modal').innerHTML = `
+    <div class="sheet" onclick="if(event.target===this)closeModal()">
+      <div class="panel">
+        <div class="row"><h2 style="margin:0">${opts.title||'加入食物'}</h2><button class="btn sm ghost" onclick="closeModal()">關閉</button></div>
+        ${img?`<img class="preview" src="${img}" alt="標示預覽" style="margin:10px 0">`:''}
+        <div id="ocr-status" class="muted">${opts.status||''}</div>
+        ${parsed.raw?`<div class="ocr-box">${parsed.raw}</div>`:''}
+        <label class="field">品名</label>
+        <input class="field" id="f-name" value="${name.replace(/"/g,'&quot;')}" placeholder="例如：舒肥雞胸／微波便當" />
+        <label class="field">加到哪一餐</label>
+        <select class="field" id="f-meal">
+          ${MEALS.map(m=>`<option value="${m.id}" ${m.id===meal?'selected':''}>${m.time} ${m.label}</option>`).join('')}
+        </select>
+        <div class="grid2">
+          <div><label class="field">熱量 kcal</label><input class="field" id="f-kcal" type="number" inputmode="decimal" value="${parsed.kcal}"></div>
+          <div><label class="field">蛋白質 g</label><input class="field" id="f-p" type="number" inputmode="decimal" value="${parsed.p}"></div>
+          <div><label class="field">脂肪 g</label><input class="field" id="f-f" type="number" inputmode="decimal" value="${parsed.f}"></div>
+          <div><label class="field">碳水 g</label><input class="field" id="f-c" type="number" inputmode="decimal" value="${parsed.c}"></div>
+          <div><label class="field">鈉 mg</label><input class="field" id="f-na" type="number" inputmode="decimal" value="${parsed.na}"></div>
+          <div><label class="field">份數</label><input class="field" id="f-qty" type="number" inputmode="decimal" min="0.1" step="0.5" value="${parsed.servings||1}"></div>
+        </div>
+        ${img?`<div class="fabrow" style="margin-bottom:8px">
+          <button class="btn sm" onclick="reOcr('contrast')">加強對比再辨識</button>
+          <button class="btn sm" onclick="reOcr('right')">只辨識右欄每份</button>
+        </div>`:''}
+        <p class="muted">請看照片填「每份」數字。辨識常失敗，對照包裝手動改最準。吃整包且寫含2份，份數填2。</p>
+        <label class="field"><input type="checkbox" id="f-save" checked> 同時存進我的食物庫，下次可搜尋</label>
+        <div class="actions">
+          <button class="btn ghost" onclick="closeModal()">取消</button>
+          <button class="btn primary" onclick="confirmAddFood('${opts.src||'自訂'}')">計入今日</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function confirmAddFood(src){
+  const name=(document.getElementById('f-name').value||'').trim() || '未命名食物';
+  const meal=document.getElementById('f-meal').value;
+  const qty=Math.max(0.1, parseFloat(document.getElementById('f-qty').value)||1);
+  const item={
+    uid:uid(), name, src,
+    kcal:parseFloat(document.getElementById('f-kcal').value)||0,
+    p:parseFloat(document.getElementById('f-p').value)||0,
+    f:parseFloat(document.getElementById('f-f').value)||0,
+    c:parseFloat(document.getElementById('f-c').value)||0,
+    na:parseFloat(document.getElementById('f-na').value)||0,
+    qty
+  };
+  STATE.meals[meal].push(item);
+  saveState();
+  if(document.getElementById('f-save')?.checked){
+    CUSTOM_FOODS.unshift({id:'c-'+uid(), name, cat:'我的', kcal:item.kcal, p:item.p, f:item.f, c:item.c, na:item.na, note:'拍照／手動建檔'});
+    CUSTOM_FOODS = CUSTOM_FOODS.slice(0,80);
+    saveCustomFoods();
+  }
+  closeModal();
+  toast('已計入 ' + name);
+  showTab('menu');
+}
+async function reOcr(mode){
+  if(!photoCanvas){ toast('沒有照片可再辨識'); return; }
+  try{
+    const el=document.getElementById('ocr-status');
+    if(el) el.textContent='加強處理後重新辨識…';
+    let c = photoCanvas;
+    if(mode==='right') c = cropCanvas(c,'right');
+    if(mode==='contrast') c = enhanceCanvas(c,'contrast');
+    const url=canvasToUrl(enhanceCanvas(c,'contrast'));
+    const text=await runOcr(url);
+    const parsed=parseNutrition(text);
+    const name=document.getElementById('f-name')?.value||'拍照品項';
+    openAddSheet({
+      title:'再次辨識結果', meal:addTargetMeal, img:photoUrl, src:'拍照', name,
+      status: (parsed.kcal!==''||parsed.p!=='') ? '有抓到數字，請再對照片確認。' : '仍沒抓穩，請直接看照片填數字。',
+      parsed
+    });
+  }catch(e){ toast('再辨識失敗，請手動填'); }
+}
+
+function startCamera(mealId){
+  addTargetMeal = mealId || suggestedMeal();
+  document.getElementById('cam-input').click();
+}
+document.getElementById('cam-input').addEventListener('change', async (e)=>{
+  const file=e.target.files && e.target.files[0];
+  e.target.value='';
+  if(!file) return;
+  try{
+    photoCanvas = await fileToCanvas(file);
+    photoUrl = canvasToUrl(photoCanvas);
+    openAddSheet({
+      title:'對照照片填寫', meal:addTargetMeal, img:photoUrl, src:'拍照',
+      name:'', status:'先看照片把數字填上即可。若要自動抓，再按下方辨識。',
+      parsed:{kcal:'',p:'',f:'',c:'',na:'',servings:1,raw:''}
+    });
+    const status=document.getElementById('ocr-status');
+    if(status) status.textContent='可先手動填。自動辨識啟動中…';
+    const boosted=canvasToUrl(enhanceCanvas(cropCanvas(photoCanvas,'right'),'contrast'));
+    const text=await runOcr(boosted);
+    const parsed=parseNutrition(text);
+    const nameEl=document.getElementById('f-name');
+    openAddSheet({
+      title:'確認營養標示', meal:addTargetMeal, img:photoUrl, src:'拍照',
+      name: nameEl?.value || '',
+      status: (parsed.kcal!=='' || parsed.p!=='') ? '有抓到部分數字，請對照片改到正確再計入。' : '自動辨識沒抓穩。請直接看照片填「每份」熱量與蛋白質，一樣能計入。',
+      parsed
+    });
+  }catch(err){
+    openAddSheet({ title:'手動輸入營養標示', meal:addTargetMeal, src:'拍照', img:photoUrl, status:'辨識失敗：'+(err.message||err)+'。看照片填數字即可。' });
+  }
+});
+
+function openManual(mealId){
+  addTargetMeal = mealId || suggestedMeal();
+  openAddSheet({ title:'手動新增食物', meal:addTargetMeal, src:'自訂' });
+}
+function addFoodToMeal(foodId, mealId){
+  const f=foodById(foodId); if(!f) return;
+  const meal = mealId || addTargetMeal || suggestedMeal();
+  STATE.meals[meal].push(itemFromFood(f,'庫'));
+  saveState();
+  toast('已加入「'+f.name+'」到 '+MEALS.find(m=>m.id===meal).time);
+  renderAll();
+}
+function addQuickFood(foodId){
+  if(!fastingStatus().eating){
+    toast('現在是禁食時段，14:00 後再記正餐');
+  }
+  addFoodToMeal(foodId, suggestedMeal());
+  showTab('home');
+}
+let quickCat = '常用';
+const QUICK_IDS = {
+  '常用': ['dacheng','cp-herb','soy','teaegg','potato','onigiri','latte','mypro','veg','bento-veg'],
+  '蛋白': ['dacheng','cp-herb','21-pepper','skewer','eggwhite','teaegg','soy-blue','mypro'],
+  '主食': ['potato','onigiri','bento-veg','bento-roast','bento-pro','ban'],
+  '關東煮': ['oden-chx','oden-radish','oden-tofu','oden-sprout','chawan'],
+  '飲品': ['soy','soy-blue','soy51','latte','mypro','blackcoffee','greentea']
+};
+function setQty(mealId, uid, delta){
+  const list=STATE.meals[mealId];
+  const it=list.find(x=>x.uid===uid); if(!it) return;
+  it.qty = Math.round((Math.max(0.5, (it.qty||1)+delta))*10)/10;
+  saveState(); renderAll();
+}
+function removeItem(mealId, uid){
+  STATE.meals[mealId] = STATE.meals[mealId].filter(x=>x.uid!==uid);
+  saveState(); renderAll();
+}
+function applyTemplate(key){
+  const tpl=MODULES[key];
+  const meals=emptyMeals();
+  Object.keys(tpl.items).forEach(mid=>{
+    meals[mid]=tpl.items[mid].map(id=>itemFromFood(foodById(id),'範本'));
+  });
+  STATE.meals=meals;
+  saveState();
+  toast('已套用'+tpl.title+'，可再自由增刪');
+  showTab('menu');
+}
+
+/* ---------- views ---------- */
+function goalState(done, target, overBad){
+  if(overBad && done > target) return 'over';
+  if(done >= target) return 'ok';
+  return 'no';
+}
+function remainText(done, target, unit, overIsBad){
+  const d = Math.round((target - done)*10)/10;
+  if(d > 0) return '還差 ' + d + unit;
+  if(d === 0) return '剛好達標';
+  return overIsBad ? ('超出 ' + Math.abs(d) + unit) : ('已超出目標 ' + Math.abs(d) + unit);
+}
+function renderHome(){
+  const T=targets(), st=fastingStatus(), cur=currentIntake();
+  const actualDef = Math.round(T.tdee - cur.kcal);
+  const room = Math.round(T.cal - cur.kcal);
+  const defOk = cur.kcal <= T.cal;
+  const defOver = cur.kcal > T.tdee;
+  const defClass = defOver ? 'over' : (defOk && cur.kcal >= T.cal*0.85 ? 'ok' : 'no');
+  const pClass = goalState(cur.p, T.protein, false);
+  const wClass = goalState(STATE.water, T.water, false);
+  const hh = String(st.hh).padStart(2,'0');
+  const mm = String(st.mm).padStart(2,'0');
+  const ss = String(st.ss).padStart(2,'0');
+  const ids = QUICK_IDS[quickCat] || QUICK_IDS['常用'];
+  const nowH = nowParts().h + nowParts().m/60;
+  document.getElementById('view-home').innerHTML = `
+    <header class="top">
+      <div><div class="eyebrow">7-ELEVEN × 18:6</div><h1>今日狀態</h1></div>
+    </header>
+
+    <div class="hero ${st.eating?'eat':'fast'}">
+      <div class="muted">${st.eating ? '現在是可進食時段' : '現在是禁止進食時段'}</div>
+      <div class="big">${st.eating ? '可以吃' : '禁食中'}</div>
+      <div class="clock kpi">${hh}:${mm}:${ss}</div>
+      <div class="muted">${st.eating ? '距離 20:00 關窗' : '距離 14:00 開窗'}</div>
+      <div class="slots">
+        <div class="slot ${!st.eating && nowH < 14 ? 'on-fast':''}"><span>禁食</span><b>00:00–14:00</b></div>
+        <div class="slot ${st.eating ? 'on-eat':''}"><span>可進食</span><b>14:00–20:00</b></div>
+        <div class="slot ${!st.eating && nowH >= 20 ? 'on-fast':''}"><span>禁食</span><b>20:00–隔日14:00</b></div>
+      </div>
+      <div class="muted" style="margin-top:8px">禁食只能喝水、黑咖啡、無糖茶</div>
+    </div>
+
+    <div class="card">
+      <div class="row"><h2 style="margin:0">今日達標</h2><span class="muted">${allItems().length} 項已記</span></div>
+
+      <div class="goal ${defClass}">
+        <div class="row">
+          <b>熱量赤字</b>
+          <span class="badge ${defClass}">${defOver?'未達成':(cur.kcal===0?'尚未開始':(defOk?'進行中／達標':'赤字不足'))}</span>
+        </div>
+        <div class="muted" style="margin:6px 0 8px">目標赤字 ${T.deficit} kcal（TDEE ${T.tdee} − 攝取上限 ${T.cal}）</div>
+        <div class="row"><span>已吃</span><b class="kpi">${cur.kcal} / ${T.cal} kcal</b></div>
+        <div class="bar ${barClass(cur.kcal,T.cal)}" style="margin:6px 0 8px"><i style="width:${Math.min(100,T.cal?cur.kcal/T.cal*100:0)}%"></i></div>
+        <div class="row"><span>目前實際赤字</span><b class="kpi">${actualDef} kcal</b></div>
+        <div class="muted" style="margin-top:6px">${room>=0 ? '今天還可以吃 '+room+' kcal' : '已超出上限 '+Math.abs(room)+' kcal，赤字被吃掉了'}</div>
+      </div>
+
+      <div class="goal ${pClass}">
+        <div class="row">
+          <b>蛋白質</b>
+          <span class="badge ${pClass}">${cur.p>=T.protein?'已達成':'未達成'}</span>
+        </div>
+        <div class="row" style="margin-top:6px"><span>已攝取</span><b class="kpi">${cur.p} / ${T.protein} g</b></div>
+        <div class="bar" style="margin:6px 0 8px"><i style="width:${Math.min(100,T.protein?cur.p/T.protein*100:0)}%"></i></div>
+        <div class="muted">${remainText(cur.p,T.protein,' g', false)}</div>
+      </div>
+
+      <div class="goal ${wClass}">
+        <div class="row">
+          <b>飲水量</b>
+          <span class="badge ${wClass}">${STATE.water>=T.water?'已達成':'未達成'}</span>
+        </div>
+        <div class="row" style="margin-top:6px"><span>已喝</span><b class="kpi">${STATE.water} / ${T.water} ml</b></div>
+        <div class="bar" style="margin:6px 0 8px"><i style="width:${Math.min(100,T.water?STATE.water/T.water*100:0)}%"></i></div>
+        <div class="muted">${remainText(STATE.water,T.water,' ml', false)}</div>
+        <div class="grid2" style="margin-top:10px">
+          <button class="btn" onclick="addWater(-250)">−250ml</button>
+          <button class="btn primary" onclick="addWater(250)">+250ml</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row"><h2 style="margin:0">7-11 快速選食</h2><span class="muted">點一下記入 ${MEALS.find(m=>m.id===suggestedMeal()).time}</span></div>
+      <div class="filters" id="quick-filters">
+        ${Object.keys(QUICK_IDS).map(k=>`<button class="${quickCat===k?'on':''}" onclick="quickCat='${k}';renderHome()">${k}</button>`).join('')}
+      </div>
+      <div class="quick">
+        ${ids.map(id=>{
+          const f=foodById(id); if(!f) return '';
+          return `<button class="qfood" onclick="addQuickFood('${f.id}')">
+            <b>${f.name}</b>
+            <span class="muted">${f.kcal} kcal · 蛋白 ${f.p}g</span>
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="startCamera()">拍照標示</button>
+        <button class="btn ghost" onclick="showTab('foods')">更多食物庫</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderMenu(){
+  const T=targets();
+  document.getElementById('view-menu').innerHTML = `
+    <header class="top"><div><div class="eyebrow">自由配餐</div><h1>今日餐盤</h1></div></header>
+    <div class="card">
+      <h2>一鍵套用範本（可再改）</h2>
+      <div class="seg">
+        <button onclick="applyTemplate('A')">休息日 A</button>
+        <button onclick="applyTemplate('B')">訓練日 B</button>
+        <button onclick="applyTemplate('C')">變化日 C</button>
+      </div>
+      <p class="muted" style="margin:8px 0 0">套用後仍可刪除、改份數、換品項，或拍照新標示覆蓋計算。</p>
+    </div>
+    ${MEALS.map(m=>{
+      const list=STATE.meals[m.id]||[];
+      const s=sumList(list);
+      return `<div class="meal">
+        <div class="row">
+          <div><b>${m.time} ${m.label}</b><div class="muted">${Math.round(s.kcal)} kcal · ${Math.round(s.p)}g P · ${list.length} 項</div></div>
+        </div>
+        ${list.length? list.map(it=>{
+          const x=lineMacros(it);
+          return `<div class="item">
+            <div style="flex:1">
+              <div>${it.name} <span class="tag ${it.src==='拍照'?'cam':it.src==='庫'?'good':''}">${it.src||'自訂'}</span></div>
+              <div class="muted">${Math.round(x.kcal)} kcal · P ${Math.round(x.p*10)/10} · F ${Math.round(x.f*10)/10} · C ${Math.round(x.c*10)/10} · 鈉 ${Math.round(x.na)}</div>
+              <div class="qty" style="margin-top:6px">
+                <button onclick="setQty('${m.id}','${it.uid}',-0.5)">−</button>
+                <b>${it.qty}</b>
+                <button onclick="setQty('${m.id}','${it.uid}',0.5)">＋</button>
+                <button class="btn sm danger" style="margin-left:auto" onclick="removeItem('${m.id}','${it.uid}')">刪除</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('') : '<div class="muted" style="padding:8px 0">這一餐還是空的</div>'}
+        <div class="fabrow">
+          <button class="btn sm" onclick="openPicker('${m.id}')">從食物庫加</button>
+          <button class="btn sm" onclick="startCamera('${m.id}')">拍照標示</button>
+        </div>
+        <button class="btn sm ghost full" style="margin-top:8px" onclick="openManual('${m.id}')">手動輸入營養標示</button>
+      </div>`;
+    }).join('')}
+    <p class="disclaimer">辨識結果請以包裝「每份」為準。關東煮不計湯汁。斷食期不記有熱量飲品。</p>
+  `;
+}
+
+function openPicker(mealId){
+  addTargetMeal=mealId;
+  const q='';
+  document.getElementById('modal').innerHTML = `
+    <div class="sheet" onclick="if(event.target===this)closeModal()">
+      <div class="panel">
+        <div class="row"><h2 style="margin:0">加入到 ${MEALS.find(m=>m.id===mealId).time}</h2><button class="btn sm ghost" onclick="closeModal()">關閉</button></div>
+        <input class="search" id="pick-q" placeholder="搜尋雞胸、豆漿、便當…" oninput="filterPicker()" />
+        <div id="pick-list"></div>
+      </div>
+    </div>`;
+  filterPicker();
+}
+function filterPicker(){
+  const q=(document.getElementById('pick-q')?.value||'').trim();
+  const list=allFoods().filter(f=>!q || (f.name+f.cat+(f.note||'')).includes(q));
+  const box=document.getElementById('pick-list'); if(!box) return;
+  box.innerHTML = list.map(f=>`
+    <div class="food">
+      <div class="row"><b>${f.name}</b><span class="tag ${f.na>400?'warn':f.p>=15?'good':''}">${f.cat}</span></div>
+      <div class="muted">${f.kcal} kcal · P ${f.p} · 鈉 ${f.na} · ${f.note}</div>
+      <button class="btn sm full" style="margin-top:8px" onclick="addFoodToMeal('${f.id}','${addTargetMeal}'); closeModal(); showTab('menu');">加入此餐</button>
+    </div>`).join('');
+}
+
+let foodCat = '全部';
+function renderFoods(){
+  const q=(document.getElementById('food-q')?.value||'').trim();
+  const cats=['全部','我的','蛋白','飲品','便當','飯糰','關東煮','沙拉','麵食','三明治','湯品','蔬果','碳水','點心','蔬菜'];
+  const list=allFoods().filter(f => {
+    const okCat = foodCat==='全部' || f.cat===foodCat;
+    const okQ = !q || (f.name+f.cat+(f.note||'')).includes(q);
+    return okCat && okQ;
+  });
+  document.getElementById('view-foods').innerHTML = `
+    <header class="top"><div><div class="eyebrow">台灣 7-ELEVEN</div><h1>食物庫 ${allFoods().length} 項</h1></div></header>
+    <div class="filters" style="margin-bottom:8px">
+      ${cats.map(c=>`<button class="${foodCat===c?'on':''}" onclick="foodCat='${c}';renderFoods()">${c}</button>`).join('')}
+    </div>
+    <div class="actions" style="margin-bottom:12px">
+      <button class="btn primary" onclick="startCamera()">拍照新標示</button>
+      <button class="btn" onclick="openManual()">手動建檔並記入</button>
+    </div>
+    <input class="search" id="food-q" placeholder="搜尋雞胸、豆漿、關東煮…" value="${q}" oninput="renderFoods()" />
+    ${list.map(f=>`
+      <div class="food">
+        <div class="row"><b>${f.name}</b><span class="tag ${f.na>400?'warn':f.p>=15?'good':''}">${f.cat}</span></div>
+        <div class="muted" style="margin:6px 0">${f.note}</div>
+        <div class="grid3">
+          <div class="stat"><span>熱量</span><b>${f.kcal}</b></div>
+          <div class="stat"><span>蛋白</span><b>${f.p}g</b></div>
+          <div class="stat"><span>鈉</span><b>${f.na}</b></div>
+        </div>
+        <div class="muted" style="margin-top:8px">脂肪 ${f.f}g · 碳水 ${f.c}g</div>
+        <div class="fabrow">
+          <button class="btn sm" onclick="addFoodToMeal('${f.id}','m1400'); showTab('menu');">加到 14:00</button>
+          <button class="btn sm" onclick="addFoodToMeal('${f.id}','m1700'); showTab('menu');">加到 17:00</button>
+        </div>
+        <button class="btn sm ghost full" style="margin-top:8px" onclick="addFoodToMeal('${f.id}','m1930'); showTab('menu');">加到 19:30</button>
+      </div>`).join('')}
+  `;
+}
+
+function renderLog(){
+  const T=targets();
+  document.getElementById('view-log').innerHTML = `
+    <header class="top"><div><div class="eyebrow">個人參數</div><h1>計畫設定</h1></div></header>
+    <div class="card">
+      <h2>更新體重與活動量</h2>
+      <label class="field">目前體重（kg）</label>
+      <input class="field" id="w-input" type="number" step="0.1" min="60" max="160" value="${SETTINGS.weight}" />
+      <label class="field">活動係數</label>
+      <select class="field" id="a-input">
+        <option value="1.2" ${SETTINGS.activity==1.2?'selected':''}>1.2 久坐、極少運動</option>
+        <option value="1.375" ${SETTINGS.activity==1.375?'selected':''}>1.375 每週輕度訓練 1–3 天</option>
+        <option value="1.55" ${SETTINGS.activity==1.55?'selected':''}>1.55 每週中度訓練 3–5 天</option>
+      </select>
+      <button class="btn primary full" style="margin-top:12px" onclick="applySettings()">依新體重重算目標</button>
+    </div>
+    <div class="card">
+      <h2>熱量模型</h2>
+      <p class="note">BMR ${T.bmr} · TDEE ${T.tdee} · 目標 ${T.cal} kcal · 蛋白 ${T.protein}g · 水 ${T.water}ml。<br>
+      餐盤完全自訂；A/B/C 只是起始範本。拍照辨識需連網載入字元辨識引擎。</p>
+    </div>
+    <div class="card">
+      <h2>拍照使用方式</h2>
+      <p class="note">1. 對準包裝「營養標示」表格，光線充足、字要清晰。<br>
+      2. 優先拍「每份」那一欄。<br>
+      3. 辨識後務必核對熱量／蛋白／鈉再按計入。<br>
+      4. 整包吃完且標示含 2 份，份數填 2。</p>
+    </div>
+    <div class="card">
+      <h2>線上更新</h2>
+      <p class="note">目前版本 <b>${APP_VERSION}</b>。從固定網址加入主畫面後，每次打開都會抓最新頁面，不必重下載 zip。</p>
+      <button class="btn primary full" onclick="checkUpdate()">立即檢查並重新載入</button>
+    </div>
+    <button class="btn ghost full" onclick="resetDay()">清空今日餐盤與飲水</button>
+    <p class="disclaimer" style="margin-top:14px">本工具僅供資訊參考，非醫療診斷。OCR 可能誤讀，請以包裝為準。</p>
+  `;
+}
+
+function applySettings(){
+  const w=parseFloat(document.getElementById('w-input').value);
+  const a=parseFloat(document.getElementById('a-input').value);
+  if(!w || w<50) return toast('請輸入有效體重');
+  SETTINGS.weight=Math.round(w*10)/10; SETTINGS.activity=a; saveSettings();
+  toast('已依 '+SETTINGS.weight+' kg 重算目標'); renderAll();
+}
+function addWater(n){ STATE.water=Math.max(0,Math.min(5000,STATE.water+n)); saveState(); renderHome(); }
+function resetDay(){ STATE.meals=emptyMeals(); STATE.water=0; STATE.date=todayKey(); saveState(); renderAll(); toast('今日已重置'); }
+async function checkUpdate(){
+  toast('正在載入最新版…');
+  try{
+    if('serviceWorker' in navigator){
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.update()));
+    }
+    if('caches' in window){
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+  }catch(e){}
+  location.reload();
+}
+
+let currentTab='home';
+function showTab(tab){
+  currentTab=tab;
+  ['home','menu','foods','log'].forEach(t=>{
+    document.getElementById('view-'+t).classList.toggle('hidden', t!==tab);
+    document.querySelector(`nav.tabbar button[data-tab="${t}"]`).classList.toggle('on', t===tab);
+  });
+  renderAll();
+}
+function renderAll(){
+  if(currentTab==='home') renderHome();
+  if(currentTab==='menu') renderMenu();
+  if(currentTab==='foods') renderFoods();
+  if(currentTab==='log') renderLog();
+}
+renderAll();
+setInterval(()=>{
+  if(currentTab!=='home') return;
+  const st=fastingStatus();
+  const clock=document.querySelector('.hero .clock');
+  const label=document.querySelector('.hero .clock + .muted');
+  if(!clock){ renderHome(); return; }
+  clock.textContent = String(st.hh).padStart(2,'0')+':'+String(st.mm).padStart(2,'0')+':'+String(st.ss).padStart(2,'0');
+  if(label) label.textContent = st.eating ? '距離 20:00 關窗' : '距離 14:00 開窗';
+},1000);
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>

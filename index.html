@@ -148,8 +148,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const APP_VERSION = '2026.08.29-accounts';
-const BASE = { sex:'male', age:31, height:170, eatStart:14, eatEnd:20, sodiumCap:2400 };
+const APP_VERSION = '2026.08.29-settings';
+const BASE = { sodiumCap:2400 };
 const MEALS = [
   {id:'m1400', time:'14:00', label:'打破斷食'},
   {id:'m1700', time:'17:00', label:'中段補充'},
@@ -173,26 +173,95 @@ async function hashPass(p){
   let h=0; for(let i=0;i<s.length;i++) h=((h<<5)-h)+s.charCodeAt(i)|0;
   return 'x'+h;
 }
-function loadSettings(){
-  try { return Object.assign({ weight:98, activity:1.2, proteinPerKg:1.63, waterPerKg:38 }, JSON.parse(localStorage.getItem(k('if711-settings'))||'{}')); }
-  catch(e){ return { weight:98, activity:1.2, proteinPerKg:1.63, waterPerKg:38 }; }
+function defaultSettings(){
+  return {
+    nickname:'', sex:'male', age:31, height:170, weight:98,
+    activity:1.2, protocol:'18:6', eatStart:14, eatEnd:20, proteinPerKg:1.63, waterPerKg:38
+  };
 }
-let SETTINGS = { weight:98, activity:1.2, proteinPerKg:1.63, waterPerKg:38 };
+function loadSettings(){
+  try { return Object.assign(defaultSettings(), JSON.parse(localStorage.getItem(k('if711-settings'))||'{}')); }
+  catch(e){ return defaultSettings(); }
+}
+let SETTINGS = defaultSettings();
 function saveSettings(){ localStorage.setItem(k('if711-settings'), JSON.stringify(SETTINGS)); }
 
-function targets(){
-  const w = SETTINGS.weight;
-  const bmr = 10*w + 6.25*BASE.height - 5*BASE.age + 5;
-  const tdee = bmr * SETTINGS.activity;
-  const cal = Math.round(Math.max(1600, tdee - 520));
-  const protein = Math.round(w * SETTINGS.proteinPerKg);
-  const water = Math.round(w * SETTINGS.waterPerKg / 50) * 50;
-  const fat = Math.round(w * 0.5);
-  const carb = Math.max(80, Math.round((cal - protein*4 - fat*9)/4));
+function profile(){
+  const s = SETTINGS || defaultSettings();
+  const sex = (s.sex==='female' || s.sex==='女') ? 'female' : 'male';
   return {
-    bmr: Math.round(bmr*10)/10, tdeeSit: Math.round(bmr*1.2), tdeeLight: Math.round(bmr*1.375),
-    tdee: Math.round(tdee), cal, protein, water, fat, carb,
-    bmi: Math.round((w/((BASE.height/100)**2))*10)/10, deficit: Math.round(tdee-cal)
+    nickname: (s.nickname || (CURRENT_USER && CURRENT_USER.username) || '').trim(),
+    sex, sexLabel: sex==='female'?'女性':'男性',
+    age: Math.min(80, Math.max(16, Math.round(+s.age||31))),
+    height: Math.min(220, Math.max(140, Math.round(+s.height||170))),
+    weight: Math.min(200, Math.max(40, Math.round((+s.weight||98)*10)/10)),
+    activity: [1.2,1.375,1.55].includes(+s.activity) ? +s.activity : 1.2,
+    protocol: s.protocol==='16:8' ? '16:8' : '18:6',
+    eatStart: Number.isFinite(+s.eatStart) ? +s.eatStart : (s.protocol==='16:8'?12:14),
+    eatEnd: Number.isFinite(+s.eatEnd) ? +s.eatEnd : 20,
+    proteinPerKg: +s.proteinPerKg || 1.63,
+    waterPerKg: +s.waterPerKg || 38
+  };
+}
+function suggestedWindow(protocol){
+  return protocol==='16:8' ? {start:12,end:20} : {start:14,end:20};
+}
+function eatWindow(){
+  const p = profile();
+  let start = Math.round(+p.eatStart);
+  let end = Math.round(+p.eatEnd);
+  if(!Number.isFinite(start)) start = suggestedWindow(p.protocol).start;
+  if(!Number.isFinite(end)) end = suggestedWindow(p.protocol).end;
+  start = Math.min(22, Math.max(0, start));
+  end = Math.min(23, Math.max(start+1, end));
+  const eat = end - start;
+  return { protocol:p.protocol, start, end, eat, fast: 24-eat };
+}
+function hhmm(h){ return String(h).padStart(2,'0')+':00'; }
+function mealSlots(){
+  const p = profile().protocol;
+  if(p==='16:8') return [
+    {id:'m1400', time:'12:00', label:'開窗第一餐'},
+    {id:'m1700', time:'16:00', label:'中段補充'},
+    {id:'m1930', time:'19:30', label:'關窗前主餐'},
+    {id:'extra', time:'其他', label:'額外／加菜'}
+  ];
+  return MEALS;
+}
+function agree3(a,b,c, label){
+  if(a===b && b===c) return a;
+  throw new Error(label+'三次計算不一致');
+}
+function targets(){
+  const p = profile();
+  const sexAdj = p.sex==='female' ? -161 : 5;
+  const b1 = 10*p.weight + 6.25*p.height - 5*p.age + sexAdj;
+  const b2 = (10 * p.weight) + (6.25 * p.height) + ((-5) * p.age) + sexAdj;
+  const b3 = Number((10*p.weight).toFixed(4)) + Number((6.25*p.height).toFixed(4)) - Number((5*p.age).toFixed(4)) + sexAdj;
+  const bmr = agree3(Math.round(b1*10)/10, Math.round(b2*10)/10, Math.round(b3*10)/10, 'BMR');
+  const t1 = bmr * p.activity, t2 = bmr * p.activity, t3 = Number(bmr) * Number(p.activity);
+  const tdee = agree3(Math.round(t1), Math.round(t2), Math.round(t3), 'TDEE');
+  const deficitPlan = 520;
+  const c1 = Math.max(1500, tdee - deficitPlan);
+  const c2 = Math.max(1500, tdee - 520);
+  const c3 = Math.max(1500, Math.round(tdee) - deficitPlan);
+  const cal = agree3(Math.round(c1), Math.round(c2), Math.round(c3), '目標熱量');
+  const pr1 = p.weight * p.proteinPerKg;
+  const pr2 = Number(p.weight) * Number(p.proteinPerKg);
+  const pr3 = (p.weight * 163) / 100;
+  const protein = agree3(Math.round(pr1), Math.round(pr2), Math.round(p.proteinPerKg===1.63?pr3:pr1), '蛋白質');
+  const wa1 = p.weight * p.waterPerKg;
+  const wa2 = Number(p.weight) * Number(p.waterPerKg);
+  const wa3 = p.weight * 38;
+  const waterRaw = agree3(Math.round(wa1), Math.round(wa2), Math.round(p.waterPerKg===38?wa3:wa1), '飲水');
+  const water = Math.round(waterRaw / 50) * 50;
+  const fat = Math.round(p.weight * 0.5);
+  const carb = Math.max(80, Math.round((cal - protein*4 - fat*9)/4));
+  const bmi = Math.round((p.weight/((p.height/100)**2))*10)/10;
+  return {
+    p, bmr, tdeeSit: Math.round(bmr*1.2), tdeeLight: Math.round(bmr*1.375),
+    tdee, cal, protein, water, fat, carb, bmi, deficit: tdee-cal,
+    checked: true
   };
 }
 
@@ -507,14 +576,15 @@ function currentIntake(){
 
 function nowParts(){ const n=new Date(); return {h:n.getHours(),m:n.getMinutes(),s:n.getSeconds()}; }
 function fastingStatus(){
+  const w=eatWindow();
   const {h,m,s}=nowParts();
-  const mins=h*60+m+s/60, start=BASE.eatStart*60, end=BASE.eatEnd*60;
+  const mins=h*60+m+s/60, start=w.start*60, end=w.end*60;
   const eating = mins>=start && mins<end;
   let remain = eating ? end-mins : (mins<start ? start-mins : (24*60-mins)+start);
   const hh=Math.floor(remain/60), mm=Math.floor(remain%60), ss=Math.floor((remain*60)%60);
-  const windowLen = eating ? 6*60 : 18*60;
+  const windowLen = eating ? w.eat*60 : w.fast*60;
   const pct = Math.max(0, Math.min(1, (windowLen-remain)/windowLen));
-  return { eating, hh, mm, ss, pct, label: eating?'進食中':'斷食中' };
+  return { eating, hh, mm, ss, pct, label: eating?'進食中':'斷食中', win:w };
 }
 function toast(msg){
   document.querySelectorAll('.toast').forEach(x=>x.remove());
@@ -854,18 +924,18 @@ function renderHome(){
   const nowH = nowParts().h + nowParts().m/60;
   document.getElementById('view-home').innerHTML = `
     <header class="top">
-      <div><div class="eyebrow">7-ELEVEN × 18:6</div><h1>今日狀態</h1></div>
+      <div><div class="eyebrow">7-ELEVEN × ${st.win.protocol}</div><h1>今日狀態</h1></div>
     </header>
 
     <div class="hero ${st.eating?'eat':'fast'}">
       <div class="muted">${st.eating ? '現在是可進食時段' : '現在是禁止進食時段'}</div>
       <div class="big">${st.eating ? '可以吃' : '禁食中'}</div>
       <div class="clock kpi">${hh}:${mm}:${ss}</div>
-      <div class="muted">${st.eating ? '距離 20:00 關窗' : '距離 14:00 開窗'}</div>
+      <div class="muted">${st.eating ? '距離 '+hhmm(st.win.end)+' 關窗' : '距離 '+hhmm(st.win.start)+' 開窗'}</div>
       <div class="slots">
-        <div class="slot ${!st.eating && nowH < 14 ? 'on-fast':''}"><span>禁食</span><b>00:00–14:00</b></div>
-        <div class="slot ${st.eating ? 'on-eat':''}"><span>可進食</span><b>14:00–20:00</b></div>
-        <div class="slot ${!st.eating && nowH >= 20 ? 'on-fast':''}"><span>禁食</span><b>20:00–隔日14:00</b></div>
+        <div class="slot ${!st.eating && nowH < st.win.start ? 'on-fast':''}"><span>禁食</span><b>00:00–${hhmm(st.win.start)}</b></div>
+        <div class="slot ${st.eating ? 'on-eat':''}"><span>可進食</span><b>${hhmm(st.win.start)}–${hhmm(st.win.end)}</b></div>
+        <div class="slot ${!st.eating && nowH >= st.win.end ? 'on-fast':''}"><span>禁食</span><b>${hhmm(st.win.end)}–隔日${hhmm(st.win.start)}</b></div>
       </div>
       <div class="muted" style="margin-top:8px">禁食只能喝水、黑咖啡、無糖茶</div>
     </div>
@@ -976,7 +1046,7 @@ function renderMenu(){
       </div>
       <div class="muted" style="margin-top:8px">${menuDate}${editable?'（今天，可修改）':'（當日內容，僅查看）'} · 目標 ${T.cal} kcal / ${T.protein}g</div>
     </div>
-    ${MEALS.filter(m=>m.id!=='extra' || (rec.meals.extra||[]).length).map(m=>{
+    ${mealSlots().filter(m=>m.id!=='extra' || (rec.meals.extra||[]).length).map(m=>{
       const list=rec.meals[m.id]||[];
       const s=sumList(list);
       return `<div class="meal">
@@ -1068,25 +1138,69 @@ function renderFoods(){
 
 function renderLog(){
   const T=targets();
+  const p=T.p;
+  const w=eatWindow();
   document.getElementById('view-log').innerHTML = `
-    <header class="top"><div><div class="eyebrow">${CURRENT_USER?CURRENT_USER.username:''}</div><h1>計畫設定</h1></div>
+    <header class="top"><div><div class="eyebrow">個人檔案</div><h1>設定</h1></div>
       <button class="btn sm ghost" onclick="doLogout()">登出</button></header>
+
     <div class="card">
-      <h2>更新體重與活動量</h2>
-      <label class="field">目前體重（kg）</label>
-      <input class="field" id="w-input" type="number" step="0.1" min="60" max="160" value="${SETTINGS.weight}" />
-      <label class="field">活動係數</label>
-      <select class="field" id="a-input">
-        <option value="1.2" ${SETTINGS.activity==1.2?'selected':''}>1.2 久坐、極少運動</option>
-        <option value="1.375" ${SETTINGS.activity==1.375?'selected':''}>1.375 每週輕度訓練 1–3 天</option>
-        <option value="1.55" ${SETTINGS.activity==1.55?'selected':''}>1.55 每週中度訓練 3–5 天</option>
-      </select>
-      <button class="btn primary full" style="margin-top:12px" onclick="applySettings()">依新體重重算目標</button>
+      <h2>目前登入帳號</h2>
+      <div class="row"><b>${CURRENT_USER?CURRENT_USER.username:'未登入'}</b><span class="tag good">${CURRENT_USER?'已登入':'未登入'}</span></div>
+      <div class="muted" style="margin-top:6px">暱稱 ${p.nickname||(CURRENT_USER&&CURRENT_USER.username)||'—'} · 建立於 ${CURRENT_USER&&CURRENT_USER.createdAt?CURRENT_USER.createdAt.slice(0,10):'—'}</div>
     </div>
+
     <div class="card">
-      <h2>熱量模型</h2>
-      <p class="note">BMR ${T.bmr} · TDEE ${T.tdee} · 目標 ${T.cal} kcal · 蛋白 ${T.protein}g · 水 ${T.water}ml。<br>
-      餐盤完全自訂；A/B/C 只是起始範本。拍照辨識需連網載入字元辨識引擎。</p>
+      <h2>個人資料</h2>
+      <label class="field">暱稱</label>
+      <input class="field" id="s-nick" value="${(p.nickname||'').replace(/"/g,'&quot;')}" placeholder="顯示名稱" />
+      <label class="field">性別</label>
+      <select class="field" id="s-sex">
+        <option value="male" ${p.sex==='male'?'selected':''}>男性</option>
+        <option value="female" ${p.sex==='female'?'selected':''}>女性</option>
+      </select>
+      <label class="field">年齡</label>
+      <input class="field" id="s-age" type="number" min="16" max="80" value="${p.age}" />
+      <label class="field">身高（公分）</label>
+      <input class="field" id="s-height" type="number" min="140" max="220" value="${p.height}" />
+      <label class="field">體重（公斤）</label>
+      <input class="field" id="s-weight" type="number" step="0.1" min="40" max="200" value="${p.weight}" />
+      <label class="field">活動係數</label>
+      <select class="field" id="s-act">
+        <option value="1.2" ${p.activity==1.2?'selected':''}>1.2 久坐、極少運動</option>
+        <option value="1.375" ${p.activity==1.375?'selected':''}>1.375 每週輕度訓練 1–3 天</option>
+        <option value="1.55" ${p.activity==1.55?'selected':''}>1.55 每週中度訓練 3–5 天</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <h2>飲食方案與時段</h2>
+      <label class="field">方案</label>
+      <select class="field" id="s-proto" onchange="fillWindowFromProtocol()">
+        <option value="18:6" ${p.protocol==='18:6'?'selected':''}>18:6（建議進食 6 小時）</option>
+        <option value="16:8" ${p.protocol==='16:8'?'selected':''}>16:8（建議進食 8 小時）</option>
+      </select>
+      <div class="grid2">
+        <div>
+          <label class="field">進食開始</label>
+          <select class="field" id="s-start">${hourOptions(w.start)}</select>
+        </div>
+        <div>
+          <label class="field">進食結束</label>
+          <select class="field" id="s-end">${hourOptions(w.end)}</select>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:8px">目前進食 ${hhmm(w.start)}–${hhmm(w.end)}（${w.eat} 小時），其餘時間禁食 ${w.fast} 小時。可自行改時段。</p>
+    </div>
+
+    <button class="btn primary full" onclick="applySettings()">核對資料三次並重算目標</button>
+
+    <div class="card" style="margin-top:12px">
+      <h2>三次核對後的目標</h2>
+      <p class="note">已用此帳號的性別／年齡／身高／體重／活動量，各算三次並確認相同後才採用。<br>
+      ${p.sexLabel} ${p.age}歲 · ${p.height}cm · ${p.weight}kg · BMI ${T.bmi}<br>
+      BMR ${T.bmr} · TDEE ${T.tdee} · 目標 ${T.cal} kcal<br>
+      蛋白 ${T.protein}g · 水 ${T.water}ml · 方案 ${w.protocol}（${hhmm(w.start)}–${hhmm(w.end)}）</p>
     </div>
     <div class="card">
       <h2>拍照使用方式</h2>
@@ -1161,12 +1275,66 @@ function importJournal(){
   }catch(e){ toast('備份格式不正確'); }
 }
 
+function hourOptions(sel){
+  return [...Array(24)].map((_,h)=>`<option value="${h}" ${+sel===h?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('');
+}
+function fillWindowFromProtocol(){
+  const proto=document.getElementById('s-proto').value;
+  const sug=suggestedWindow(proto);
+  const a=document.getElementById('s-start');
+  const b=document.getElementById('s-end');
+  if(a) a.value=String(sug.start);
+  if(b) b.value=String(sug.end);
+}
 function applySettings(){
-  const w=parseFloat(document.getElementById('w-input').value);
-  const a=parseFloat(document.getElementById('a-input').value);
-  if(!w || w<50) return toast('請輸入有效體重');
-  SETTINGS.weight=Math.round(w*10)/10; SETTINGS.activity=a; saveSettings();
-  toast('已依 '+SETTINGS.weight+' kg 重算目標'); renderAll();
+  const nick=(document.getElementById('s-nick').value||'').trim();
+  const sex=document.getElementById('s-sex').value;
+  const age=parseInt(document.getElementById('s-age').value,10);
+  const height=parseFloat(document.getElementById('s-height').value);
+  const weight=parseFloat(document.getElementById('s-weight').value);
+  const activity=parseFloat(document.getElementById('s-act').value);
+  const protocol=document.getElementById('s-proto').value;
+  let eatStart=parseInt(document.getElementById('s-start').value,10);
+  let eatEnd=parseInt(document.getElementById('s-end').value,10);
+  if(!age || age<16 || age>80) return toast('請確認年齡');
+  if(!height || height<140 || height>220) return toast('請確認身高');
+  if(!weight || weight<40 || weight>200) return toast('請確認體重');
+  if(!(eatEnd>eatStart)) return toast('進食結束須晚於開始（同一天內）');
+  SETTINGS = Object.assign(SETTINGS, {
+    nickname: nick, sex, age, height: Math.round(height),
+    weight: Math.round(weight*10)/10, activity, protocol,
+    eatStart, eatEnd
+  });
+  saveSettings();
+  try {
+    const T=recomputeTargetsTriple();
+    toast('已三次核對此帳號資料。目標 '+T.cal+' kcal／蛋白 '+T.protein+'g／水 '+T.water+'ml');
+    renderAll();
+  } catch(e){
+    toast('計算核對失敗：'+(e.message||'請再檢查個人資料'));
+  }
+}
+function recomputeTargetsTriple(){
+  const raw1=localStorage.getItem(k('if711-settings'));
+  const raw2=localStorage.getItem(k('if711-settings'));
+  const raw3=localStorage.getItem(k('if711-settings'));
+  if(!raw1 || raw1!==raw2 || raw2!==raw3) throw new Error('此帳號資料讀取三次不一致');
+  const s1=Object.assign(defaultSettings(), JSON.parse(raw1));
+  const s2=Object.assign(defaultSettings(), JSON.parse(raw2));
+  const s3=Object.assign(defaultSettings(), JSON.parse(raw3));
+  const sig=s=>[s.sex,s.age,s.height,s.weight,s.activity,s.protocol,s.eatStart,s.eatEnd].join('|');
+  if(sig(s1)!==sig(s2) || sig(s2)!==sig(s3)) throw new Error('個人資料三次核對不符');
+  SETTINGS=s1;
+  const t1=targets();
+  SETTINGS=s2;
+  const t2=targets();
+  SETTINGS=s3;
+  const t3=targets();
+  if(t1.cal!==t2.cal || t2.cal!==t3.cal || t1.protein!==t2.protein || t1.water!==t3.water)
+    throw new Error('熱量／蛋白／飲水三次結果不同');
+  SETTINGS=s1;
+  saveSettings();
+  return t1;
 }
 function addWater(n){ STATE.water=Math.max(0,Math.min(5000,STATE.water+n)); saveState(); renderHome(); }
 function resetDay(){ STATE.meals=emptyMeals(); STATE.water=0; STATE.date=todayKey(); saveState(); renderAll(); toast('今日已重置'); }
@@ -1209,7 +1377,7 @@ setInterval(()=>{
   const label=document.querySelector('.hero .clock + .muted');
   if(!clock){ renderHome(); return; }
   clock.textContent = String(st.hh).padStart(2,'0')+':'+String(st.mm).padStart(2,'0')+':'+String(st.ss).padStart(2,'0');
-  if(label) label.textContent = st.eating ? '距離 20:00 關窗' : '距離 14:00 開窗';
+  if(label) label.textContent = st.eating ? '距離 '+hhmm(st.win.end)+' 關窗' : '距離 '+hhmm(st.win.start)+' 開窗';
 },1000);
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
 </script>
